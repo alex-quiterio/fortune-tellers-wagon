@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortune-teller's wagon tarot</title>
+<meta name="claude:search" content="A tarot card game set at a fortune-teller's caravan table. You set an intention, choose a spread (one card, three cards, crossroads, horseshoe or Celtic Cross), shuffle and cut the deck, pick cards from a fan, then solve a riddle to turn each card and read its meaning. Uses the 78 Rider-Waite-Smith card images, with velvet, brass and candlelight styling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a striped awning over one velvet table; the table holds the current step, a cream handbill holds the words. */
+:root{
+  color-scheme: dark;
+  --night:#1b0d1e;
+  --velvet:#5c1231;
+  --velvet-deep:#35091f;
+  --brass:#dba646;
+  --brass-dim:#9a7231;
+  --peacock:#1e7f7c;
+  --cream:#f4e4c3;
+  --ink:#2b1320;
+  --display:"Berkshire Swash","Palatino Linotype",Palatino,Georgia,serif;
+  --body:"IM Fell English","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --ratio:1.72;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(60rem 30rem at 50% -6rem, rgba(219,166,70,.20), transparent 70%),
+    radial-gradient(40rem 40rem at 100% 100%, rgba(30,127,124,.16), transparent 70%),
+    var(--night);
+  color:var(--cream);
+  font:1.125rem/1.5 var(--body);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+#motes{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.1}
+[hidden]{display:none!important}
+
+/* awning */
+.awning{position:relative;z-index:2;height:18px;
+  background:repeating-linear-gradient(90deg,var(--velvet) 0 26px,var(--brass) 26px 52px)}
+.awning::after{content:"";position:absolute;left:0;right:0;top:18px;height:26px;
+  background:
+    radial-gradient(circle at 26px 26px, var(--cream) 0 3px, transparent 4px) 0 0/52px 26px repeat-x,
+    radial-gradient(circle at 13px 0, var(--velvet) 0 13px, transparent 14px) 0 0/52px 26px repeat-x,
+    radial-gradient(circle at 39px 0, var(--brass) 0 13px, transparent 14px) 0 0/52px 26px repeat-x;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:44px 16px 48px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.sign h1{font-size:clamp(2.1rem,6vw,3.6rem);color:var(--brass);text-shadow:0 2px 0 var(--velvet-deep),0 0 28px rgba(219,166,70,.35)}
+.sign p{margin:.2rem 0 0;font-style:italic;opacity:.85}
+.bowl{display:flex;align-items:center;gap:10px;font-style:italic}
+.coin{width:26px;height:26px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--brass) 55%,var(--brass-dim));
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.5)}
+.bowl b{font-family:var(--display);font-weight:400;font-size:1.5rem;color:var(--brass);font-variant-numeric:tabular-nums}
+.linkbtn{background:none;border:0;padding:4px 2px;color:var(--brass);text-decoration:underline;text-underline-offset:3px}
+
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--display);font-size:1.05rem}
+.steps li{opacity:.45;display:flex;align-items:center;gap:8px}
+.steps li::before{content:"";width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--brass)}
+.steps li.on{opacity:1;color:var(--brass)}
+.steps li.on::before,.steps li.done::before{background:var(--brass)}
+.steps li.done{opacity:.75}
+
+/* the table */
+.table{position:relative;overflow:hidden;border-radius:14px;padding:clamp(18px,3vw,34px);
+  background:
+    radial-gradient(circle at 50% 0, rgba(255,214,140,.22), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,.07) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,.07) 0 2px, transparent 2px 9px),
+    linear-gradient(var(--velvet),var(--velvet-deep));
+  border:2px solid var(--brass);
+  box-shadow:inset 0 0 0 6px var(--velvet-deep), inset 0 0 0 7px var(--brass-dim), 0 24px 60px rgba(0,0,0,.6)}
+.table::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% -10%, rgba(255,200,120,.16), transparent 55%);animation:flicker 5s infinite}
+@keyframes flicker{0%,100%{opacity:1}22%{opacity:.7}31%{opacity:.95}58%{opacity:.62}74%{opacity:.9}}
+.phase{position:relative;display:flex;flex-direction:column;gap:20px}
+.teller{font-style:italic;font-size:1.3rem;line-height:1.35;max-width:38em;margin:0}
+.teller::before{content:"\201C";font-family:var(--display);color:var(--brass);font-size:2.2rem;line-height:0;vertical-align:-.35em;margin-right:.1em}
+.phase h2{font-size:clamp(1.6rem,4vw,2.2rem);color:var(--brass)}
+
+.btn{font-family:var(--display);font-size:1.15rem;padding:.55em 1.2em;border-radius:999px;border:2px solid var(--brass);
+  background:linear-gradient(#f1c264,var(--brass) 55%,#b98630);color:var(--ink);
+  box-shadow:0 3px 0 #6c4a17,0 8px 16px rgba(0,0,0,.35);transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #6c4a17}
+.btn.quiet{background:rgba(0,0,0,.25);color:var(--cream);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hint{font-size:1rem;opacity:.8;margin:0}
+
+/* intention */
+label.lab{display:block;margin-bottom:6px}
+label.lab,legend{font-family:var(--display);font-size:1.25rem;color:var(--brass);padding:0}
+textarea{width:100%;max-width:44rem;min-height:4.6em;padding:12px 14px;border-radius:8px;resize:vertical;
+  background:var(--cream);color:var(--ink);border:2px solid var(--brass);font-size:1.2rem;line-height:1.35}
+textarea::placeholder{color:#7b5b5b;font-style:italic}
+.chip{background:rgba(0,0,0,.25);border:1px dashed var(--brass);border-radius:999px;padding:.25em .9em;font-style:italic;font-size:1rem}
+.chip:hover{background:rgba(219,166,70,.18)}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:12px}
+.spreads{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.spreads label{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:10px;cursor:pointer;
+  background:rgba(0,0,0,.28);border:2px solid var(--brass-dim)}
+.spreads input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.spreads label:has(input:checked){background:var(--cream);color:var(--ink);border-color:var(--brass);box-shadow:0 0 0 3px rgba(219,166,70,.45)}
+.spreads label:has(input:focus-visible){outline:3px solid var(--cream);outline-offset:3px}
+.spreads .nm{font-family:var(--display);font-size:1.3rem}
+.spreads .ct{font-size:.95rem;opacity:.8}
+.spreads .bl{font-size:1rem;line-height:1.3}
+.mini{position:relative;height:66px;width:90px}
+.mini i{position:absolute;border-radius:2px;background:var(--brass);border:1px solid var(--velvet-deep)}
+
+/* card backs */
+.cardback{border-radius:7%/4%;border:2px solid var(--brass);
+  background:
+    radial-gradient(circle at 50% 50%, var(--brass) 0 7%, var(--velvet-deep) 7.5% 13%, var(--brass) 13.5% 15%, transparent 15.5%),
+    radial-gradient(circle at 50% 12%, var(--brass) 0 3%, transparent 3.5%),
+    radial-gradient(circle at 50% 88%, var(--brass) 0 3%, transparent 3.5%),
+    repeating-linear-gradient(45deg, rgba(219,166,70,.5) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(-45deg, rgba(219,166,70,.5) 0 1px, transparent 1px 8px),
+    linear-gradient(160deg,var(--peacock),#0f4a52);
+  box-shadow:inset 0 0 0 3px #0f4a52, inset 0 0 0 4px var(--brass-dim), 0 2px 5px rgba(0,0,0,.5)}
+
+/* shuffle */
+.felt{display:flex;justify-content:center;align-items:center;min-height:calc(clamp(76px,22vw,112px)*2.5)}
+#deck{position:relative;width:clamp(76px,22vw,112px);aspect-ratio:1/var(--ratio)}
+#deck .cardback{position:absolute;width:100%;height:100%}
+#deck.cutting .cardback{cursor:pointer}
+.tally{font-style:italic;margin:0}
+
+/* fan */
+.fan{--fw:clamp(46px,7.4vw,74px);display:flex;flex-wrap:wrap;justify-content:center;row-gap:14px;padding-left:calc(var(--fw)*.6)}
+.fan button{width:var(--fw);aspect-ratio:1/var(--ratio);margin-left:calc(var(--fw)*-.6);padding:0;transition:transform .18s;transform:rotate(var(--tilt))}
+.fan button:hover,.fan button:focus-visible{transform:translateY(-16px) rotate(var(--tilt));z-index:2}
+.fan button.gone{visibility:hidden}
+.slots{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.slots li{padding:.15em .8em;border-radius:999px;border:1px solid var(--brass-dim);font-size:1rem;opacity:.7}
+.slots li.next{opacity:1;border-color:var(--brass);background:rgba(219,166,70,.2)}
+.slots li.got{opacity:1;background:var(--brass);color:var(--ink)}
+
+/* reading */
+.reading{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@media (min-width:920px){.reading{grid-template-columns:minmax(0,1fr) 400px}}
+.spreadwrap{min-width:0;display:flex;justify-content:center}
+#spread{position:relative}
+.slot{position:absolute;padding:0;border:0;background:none;perspective:900px}
+.slot .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.slot.flipped .inner{transform:rotateY(180deg)}
+.slot .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.slot .front{transform:rotateY(180deg);border-radius:7%/4%;overflow:hidden;background:var(--cream);box-shadow:0 3px 8px rgba(0,0,0,.55)}
+.slot .front img{width:100%;height:100%;object-fit:cover;display:block}
+.slot .front img.rev{transform:rotate(180deg)}
+.slot.cross{transform:rotate(90deg);z-index:2}
+.slot.sel::after{content:"";position:absolute;inset:-6px;border:2px dashed var(--cream);border-radius:10px;pointer-events:none}
+.slot .num{position:absolute;left:-8px;top:-8px;z-index:3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  background:var(--brass);color:var(--ink);font-family:var(--display);font-size:.9rem;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.slot.cross .num{transform:rotate(-90deg)}
+
+.bill{background:var(--cream);color:var(--ink);border-radius:6px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);border:1px solid #c9b182;outline:1px solid #c9b182;outline-offset:-7px}
+.bill h3{font-size:1.7rem;color:var(--velvet)}
+.bill h3 small{font-family:var(--body);font-style:italic;font-size:1rem;color:var(--peacock)}
+.bill p{margin:0}
+.bill .where{font-family:var(--display);color:var(--peacock);font-size:1.1rem}
+.bill .ask{font-style:italic;font-size:1rem;opacity:.85}
+.bill .riddle{font-style:italic;font-size:1.3rem;line-height:1.35}
+.bill .opts{display:flex;flex-direction:column;gap:8px}
+.bill .opts button{text-align:left;padding:.5em .9em;border-radius:6px;border:2px solid var(--velvet);background:transparent;color:var(--ink);font-family:var(--display);font-size:1.1rem}
+.bill .opts button:hover{background:var(--velvet);color:var(--cream)}
+.bill .linkbtn{color:var(--velvet);align-self:flex-start}
+.bill .verdict{font-family:var(--display);color:var(--velvet)}
+.bill .shown{display:flex;gap:16px;align-items:flex-start}
+.bill .shown img{width:116px;flex:none;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.bill .shown img.rev{transform:rotate(180deg)}
+.bill .shown div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bill .btn{align-self:flex-start;font-size:1.05rem}
+.places{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.places button{border:1px solid #b79d6c;background:transparent;color:var(--ink);border-radius:999px;padding:.1em .7em;font-size:.95rem}
+.places button[aria-current="true"]{background:var(--velvet);color:var(--cream);border-color:var(--velvet)}
+.places button.turned{border-style:solid;border-color:var(--peacock)}
+.closing{border-top:1px dashed #b79d6c;padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.closing h3{font-size:1.5rem}
+#copyout{width:100%;min-height:8em;font-size:.95rem;background:#fff8e6}
+
+footer{font-size:.95rem;opacity:.7;max-width:60em}
+footer a{color:var(--brass)}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="motes" aria-hidden="true"></canvas>
+<div class="awning" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div class="sign">
+      <h1>The Fortune-teller's Wagon</h1>
+      <p>Seventy-eight cards, one candle, and a riddle for every turn.</p>
+    </div>
+    <div class="row">
+      <div class="bowl" title="Coins you have won by answering riddles"><span class="coin" aria-hidden="true"></span><span><b id="coins">0</b> in the brass bowl</span></div>
+      <button class="linkbtn" id="restart" type="button">Begin again</button>
+    </div>
+  </header>
+
+  <ol class="steps" id="steps">
+    <li data-p="intent">Intention</li>
+    <li data-p="shuffle">Shuffle</li>
+    <li data-p="pick">Choose</li>
+    <li data-p="read">Unfold</li>
+  </ol>
+
+  <main class="table">
+    <!-- 1 intention -->
+    <section class="phase" id="p-intent">
+      <p class="teller">Sit, sit. Mind the fringe. Tell me what you carry tonight, then choose how the cards should fall.</p>
+      <div>
+        <label class="lab" for="intention">Your intention</label>
+        <textarea id="intention" maxlength="240" placeholder="Whisper a question, a wish, or one plain word…"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="chip">What do I need to see about my work?</button>
+          <button type="button" class="chip">What is growing between us?</button>
+          <button type="button" class="chip">What am I ready to put down?</button>
+        </div>
+      </div>
+      <fieldset>
+        <legend>The arrangement</legend>
+        <div class="spreads" id="spreads"></div>
+      </fieldset>
+      <div class="row"><button class="btn" id="toShuffle" type="button">Bring it to the table</button></div>
+    </section>
+
+    <!-- 2 shuffle -->
+    <section class="phase" id="p-shuffle" hidden>
+      <p class="teller" id="shuffleSay">The cards are asleep. Wake them with your hands, and keep your question in your mouth like a sweet.</p>
+      <p class="hint" id="holding"></p>
+      <div class="felt"><div id="deck" aria-hidden="true"></div></div>
+      <div class="row" id="shuffleBtns">
+        <button class="btn quiet" type="button" data-sh="riffle">Riffle</button>
+        <button class="btn quiet" type="button" data-sh="overhand">Overhand</button>
+        <button class="btn quiet" type="button" data-sh="scatter">Scatter on the cloth</button>
+        <button class="btn quiet" type="button" data-sh="cut">Cut in three</button>
+      </div>
+      <div class="row" id="cutBtns" hidden>
+        <span class="hint">Which pile calls you? It goes on top.</span>
+        <button class="btn quiet" type="button" data-pile="0">Left</button>
+        <button class="btn quiet" type="button" data-pile="1">Middle</button>
+        <button class="btn quiet" type="button" data-pile="2">Right</button>
+      </div>
+      <p class="tally" id="tally" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="toPick" type="button" disabled>Fan the cards</button><span class="hint" id="pickHint">Shuffle at least once first.</span></div>
+    </section>
+
+    <!-- 3 pick -->
+    <section class="phase" id="p-pick" hidden>
+      <p class="teller" id="pickSay">Do not think. Let your hand go where it is warm.</p>
+      <ol class="slots" id="slots" aria-live="polite"></ol>
+      <div class="fan" id="fan"></div>
+      <div class="row"><button class="btn quiet" id="autoPick" type="button">Let the wagon choose the rest</button></div>
+    </section>
+
+    <!-- 4 read -->
+    <section class="phase" id="p-read" hidden>
+      <p class="teller" id="readSay">Each card hides behind a riddle. Name it and a coin drops in the bowl. Or just turn it; the cards do not sulk.</p>
+      <div class="reading">
+        <div class="spreadwrap" id="spreadwrap"><div id="spread"></div></div>
+        <aside class="bill" id="bill" aria-live="polite"></aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>Card art: the Rider–Waite–Smith deck, drawn by Pamela Colman Smith in 1909, public domain, via Wikimedia Commons. For play and reflection; the cards advise, you decide.</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- the deck ---------- */
+const MAJ = [
+["The Fool","A cliff edge, a white rose, a small dog barking at my heels. I have packed almost nothing.","A beginning that asks for trust before proof. Step off, and the road appears under your foot.","A leap taken without looking, or refused out of fear. Check the ground, then go anyway."],
+["The Magician","One hand points to the sky, one to the earth, and four tools lie on my table.","Everything you need is already on the table. Name the thing and start making it.","Talent scattered, or spent on show. Ask who the trick is really for."],
+["The High Priestess","I sit between a black pillar and a white one, with a scroll half hidden in my robe.","You know more than you are saying. Be still and let the quiet answer.","A secret kept too long, or a gut feeling overruled. Listen again."],
+["The Empress","Twelve stars crown me and ripe wheat grows at my feet.","A season of growth and plenty. Tend what you love and it feeds you back.","Giving until you are empty, or smothering what needs room. Tend yourself first."],
+["The Emperor","My throne is stone, rams guard its arms, and armour shows under my red robe.","Structure and a firm line. Build the wall that protects what matters.","Control gripping too hard, or no rule at all. Loosen the fist, or pick up the reins."],
+["The Hierophant","Two keys cross at my feet and two shaved heads bow before me.","Tradition, teachers, a path others have walked. Learn the form before you break it.","A rule that no longer fits you. Trust your own rite."],
+["The Lovers","An angel spreads its wings above us; a serpent climbs one tree and flames fill the other.","A union, and a choice made with the whole heart. Choose what you could stand behind with nothing to hide.","Values pulling apart, a choice dodged. Say out loud what you want."],
+["The Chariot","Two sphinxes pull me, one black and one white, and I hold no reins.","Victory by will. Point both beasts the same way and drive.","Pulled two ways with the wheels spinning. Stop and choose one direction."],
+["Strength","I close a lion's jaws with bare and gentle hands.","Soft courage. Patience tames what force cannot.","Doubt roaring, temper loose. Be kind to the animal in you."],
+["The Hermit","On a snowy peak I hold up a lantern with a star inside.","Step back to see clearly. The light you carry is enough for the next step.","Alone too long, or afraid of your own company. Come down, or go up."],
+["Wheel of Fortune","A sphinx sits on top of me, a snake slides down my side, and four winged creatures read in the corners.","The wheel turns your way. Luck, cycles, a change you did not arrange.","A turn you are resisting. Hold the hub, not the rim, and it comes round."],
+["Justice","A sword upright in one hand, scales in the other, and I do not blink.","Truth and consequence. What is fair will be weighed, so be honest.","A scale tipped, a blame dodged. Own your part of it."],
+["The Hanged Man","I hang by one foot from a living tree, and my face is calm.","Pause and surrender. Seen upside down, the problem has another shape.","Stalling that calls itself patience. The waiting has done its work."],
+["Death","I ride a white horse and carry a black flag with a white rose. A king lies fallen before me.","An ending that clears the ground. Let it go; the sun is already rising between the towers.","Clinging to what is over. The door only sticks because you lean on it."],
+["Temperance","One foot on land, one in the water, I pour between two cups and spill nothing.","Blend, balance, the right measure. Mix slowly.","Too much of one thing. Find the measure again."],
+["The Devil","Two figures wear loose chains below my perch. They could lift them off.","A bond, a craving, a shadow with your own face. Notice that the chain is loose.","Breaking free. The hook loses its hold once you name it."],
+["The Tower","Lightning knocks off my crown and two people fall from my windows.","Sudden upheaval. What was built on a false floor comes down fast; let it.","A collapse delayed or narrowly dodged. Take the hint and walk down the stairs yourself."],
+["The Star","I kneel under eight stars and pour water onto the land and into the pool.","Hope after the storm. Healing, quietly, in the open.","Faith running low. Pour a little anyway."],
+["The Moon","A dog and a wolf howl up at me while a crayfish crawls out of the pool.","Dreams, fog, things half seen. Walk the path slowly; not everything that howls bites.","The fog lifts. A fear turns out smaller in daylight."],
+["The Sun","A child rides a white horse beneath me, in front of a wall of sunflowers.","Joy, warmth, plain success. The answer is yes.","Joy dimmed or delayed, not denied. Let yourself be seen."],
+["Judgement","An angel blows a trumpet and grey figures rise from their coffins with open arms.","A calling. Rise, forgive the old self, and answer.","A call heard and ignored, or a harsh verdict on yourself. Answer it kindly."],
+["The World","I dance inside a wreath with a wand in each hand while four creatures watch from the corners.","Completion. The circle closes and you are whole in it. Celebrate before the next road.","Nearly done, with one loose thread. Tie it off."]
+];
+const SUITS = [
+{key:"wands",name:"Wands",el:"fire",say:"Fire runs through this spread: it is a matter of will, appetite and nerve.",cards:[
+["A hand comes out of a cloud holding a branch in fresh leaf.","A spark. Fresh desire and the urge to begin; say yes to it.","A spark that will not catch. Wait for dry wood."],
+["I hold the globe in one hand and look out from a castle wall.","Planning from the battlement. The world is bigger than your wall; choose a direction.","Fear of leaving the wall. The plan is good. Go."],
+["My back is to you. I watch my ships cross a golden sea.","The ships you sent out are coming in. Look further still.","Delays at sea. Patience, or better maps."],
+["Four staffs hold up a garland, and two people wave flowers in welcome.","Homecoming and celebration. A solid floor to dance on.","A welcome that feels unsteady. Mend the home before the party."],
+["Five youths swing sticks at one another, and nobody is hurt.","Scrappy competition, noise and friction. Play the game; do not mistake it for war.","A quarrel avoided or ended. Call the truce."],
+["I ride through the crowd with a laurel wreath tied to my staff.","A public win. Be seen and take the praise.","A win nobody noticed, or pride before a wobble. Applaud yourself quietly."],
+["I stand on a hill with one staff against six, wearing odd shoes.","Hold your ground. You have the height; defend it.","Worn out by defending. Choose which hill is worth it."],
+["Eight staffs fly through an open sky, and there is no one in the picture.","Speed. News, travel, things landing all at once.","Delays and crossed messages. Slow down and send it again."],
+["Bandaged head, one staff in my grip, eight more behind me like a fence.","Tired but standing. One more push; you have held the line this far.","A guard kept up past its use. Rest; the siege is over."],
+["I carry ten staffs in my arms and cannot see the town I am walking to.","Too much carried alone. Put some of it down.","A burden dropped, or about to break you. Hand it over."],
+["A youth in a tunic of salamanders studies a staff taller than himself, in a desert.","Eager news and a curious spark. Try the thing.","All talk and no start. Pick one thing."],
+["My horse rears, my plume is flame, and I ride past pyramids.","Charge. Passion in motion, an adventure.","Haste and temper. Rein in."],
+["A sunflower in one hand, a staff in the other, and a black cat at my feet.","Warm confidence. Be magnetic and hold court.","Jealousy, or a fire dimmed. Feed your own flame."],
+["Lions and salamanders decorate my throne, and a small lizard sits by my foot.","Vision with command. Lead boldly.","Bossy and impatient. Lead by lighting, not by burning."]]},
+{key:"cups",name:"Cups",el:"water",say:"Water runs through this spread: this is the heart's business, feeling before fact.",cards:[
+["A hand holds a cup with five streams running over, and a dove dives into it.","The heart opens. New love, new feeling; let it overflow.","A feeling held back. Unblock the spring."],
+["Two people trade cups under a winged lion's head.","A meeting of equals. A bond, a pact, a mutual pull.","A bond out of balance. Talk across the gap."],
+["Three women lift their cups in a dance among pumpkins and fruit.","Friends, celebration, a harvest shared.","Too much party, or a circle gone sour. Find your true three."],
+["I sit under a tree with my arms crossed while a cloud offers me a fourth cup.","Bored and turned inward. An offer is hanging in the air; look up.","Waking from the sulk. Take the cup."],
+["Black cloak. Three cups spilled in front of me, two still standing behind.","Grief over what spilled. Mourn it, then turn around: two are still full.","Turning around. Acceptance; cross the bridge."],
+["A child hands a smaller child a cup filled with white flowers, in an old courtyard.","Memory, sweetness, a gift from the past.","Stuck in yesterday. Bring the flower forward with you."],
+["Seven cups float in a cloud holding a snake, a castle, jewels, a wreath, a dragon, a face and a shrouded figure.","Many dreams, many illusions. Choose the one that is real.","The fog clears. A choice gets made."],
+["Under an eclipsed moon I walk away from eight stacked cups, leaning on a staff.","Leaving what no longer fills you. Walk; something deeper is calling.","Afraid to leave, or drifting. Ask what is missing."],
+["I sit pleased with my arms folded, nine cups on a curved shelf behind me.","The wish card. Contentment; you get what you asked for.","The wish granted and still hungry. What did you really want?"],
+["A rainbow of ten cups, two parents with arms raised, two children dancing.","Lasting happiness. Family, and home in the heart.","A pretty picture with a crack in it. Mend the real thing."],
+["A fish pops out of my cup and I seem to be talking to it.","A tender message, a playful surprise from the feelings.","Moody and sulking. Let the fish speak."],
+["My horse walks slowly; I hold out a cup, and wings adorn my helmet and heels.","An offer, a romance, someone arriving with their heart in their hand.","Charm without follow-through. Look for deeds."],
+["I gaze at a closed, ornate cup with angels for handles, my throne at the sea's edge.","Deep feeling, intuition, care. Trust the tide.","Drowning in other people's feelings. Close the lid for a while."],
+["My throne floats on a rough sea; a fish leaps behind me and a ship sails by.","A calm heart in rough water. Feel all of it and steer anyway.","Feeling bottled up, or leaking sideways. Name it."]]},
+{key:"swords",name:"Swords",el:"air",say:"Air runs through this spread: it turns on thought, on words, on what is true.",cards:[
+["A hand from a cloud lifts a blade through a crown hung with olive and palm.","Clarity. A truth cuts through; say it.","Muddled thinking and sharp words. Sheathe it and think."],
+["Blindfolded, I cross two blades over my heart, with the sea and the moon behind me.","Stalemate. A decision avoided; take off the blindfold.","The stalemate breaks. What you needed to know arrives."],
+["A red heart, three blades through it, and rain.","Heartbreak, plainly. Let it rain; the blade names what hurt.","Healing. The blades are coming out."],
+["I lie in stone with my hands in prayer; three blades hang on the wall and one lies beneath me.","Rest. Retreat and recover before the next round.","Restless, or rest long overdue. Get up, or truly lie down."],
+["I smirk and gather up blades while two others walk away toward the water.","A win that costs too much. Ask whether it is worth it.","Making peace and dropping the grudge."],
+["A ferryman poles a huddled woman and child toward calmer water, six blades standing in the boat.","Passage to calmer water. Leaving, and slowly healing.","Baggage carried along. A leaving not yet finished."],
+["I tiptoe from the camp with five blades in my arms and leave two behind.","Stealth and strategy, something taken on the sly. Who is fooling whom?","Coming clean. A secret gets out."],
+["Bound and blindfolded, I stand among eight blades with the path open in front of me.","Trapped, mostly by thought. The bindings are loose; step forward.","Release. You see the gap."],
+["I sit up in bed with my face in my hands; nine blades hang on the dark wall.","The three-in-the-morning card. Worry louder than the facts.","Dawn. Fears spoken aloud shrink."],
+["Face down, ten blades in my back, and dawn breaking gold on the horizon.","Rock bottom, an ending. It cannot get worse, and the dawn is there.","Getting up. The worst is over."],
+["On a windy hill I hold my blade up and look over my shoulder as birds wheel.","A curious, watchful mind. Ask questions.","Gossip and a sharp tongue. Think first."],
+["My horse gallops flat out into the wind, blade high, trees bending.","Charging in with the mind made up. Fast and sharp.","Reckless words. Slow down."],
+["I sit in profile with a blade upright in one hand, the other raised, butterflies on my crown.","Clear-eyed honesty. Boundaries, said kindly.","Cold and bitter. Let the heart advise the head."],
+["I face you squarely from a throne of butterflies, my blade tilted a little.","Fair judgement and a clear head. Decide by principle.","The tyranny of logic. Listen before you rule."]]},
+{key:"pents",name:"Pentacles",el:"earth",say:"Earth runs through this spread: it concerns the body, the work, the bread and the coin.",cards:[
+["A hand from a cloud holds a gold coin above a garden with an arch in the hedge.","A seed of prosperity. A real opportunity; plant it.","A chance missed, or poorly planned. Look again."],
+["I juggle two coins in a looping ribbon while ships ride tall waves behind me.","Juggling. Stay light and keep moving.","Dropping things. Put one of them down."],
+["I am a mason at work in a church while two others show me the plan.","Skilled work and teamwork. Build it together.","Shoddy work, or nobody listening. Check the plan."],
+["A coin on my head, one in my arms, one under each foot. I am not moving.","Holding tight. Is it security, or only grip?","Loosening the grip. Spend a little; share."],
+["Two beggars pass through the snow beneath a lit church window.","Hard times and feeling left out. Help is nearer than you think; look up at the window.","Recovery. Coming in from the cold."],
+["I hold scales in one hand and drop coins to kneeling beggars with the other.","Giving and receiving. Be generous, and check the balance.","Gifts with strings attached. Mind the debts."],
+["I lean on my hoe and stare at seven coins growing on a bush.","Patience with slow growth. Ask whether to keep tending.","Impatience, effort wasted. Prune it or move on."],
+["I sit at a bench hammering a coin; six finished ones hang on the post and one lies at my feet.","Craft. Practice, repetition, getting good.","Perfectionism, or a dull grind. Remember why you began."],
+["A hooded falcon on my glove, grapes all round me, and a snail at my feet.","Ease you earned yourself. Enjoy your garden, alone and content.","Overwork, or comfort put on for show. What is enough?"],
+["An old man in a robe of grapes pets two white dogs under an arch while a family passes by.","Legacy, family, foundations that last.","Family money trouble, a shaky inheritance."],
+["I stand in a green field holding a coin at eye level, as if it might fly away.","A student of practical things. A new skill, an offer; study it.","Daydreaming. Do the homework."],
+["My heavy black horse stands still in a ploughed field while I look at the coin in my hand.","Steady, reliable effort. Slow and sure.","Stuck and plodding. Move the horse."],
+["I cradle a coin in my lap under a bower of roses, and a rabbit hops by my throne.","Nurture, good sense, a warm home. Care for the body.","Smothering, or neglecting yourself. Feed yourself too."],
+["Bull heads on my throne, grapevines on my robe, a castle behind me and a coin on my knee.","Abundance and mastery of material things. Be a generous steward.","Greed and stubbornness. Wealth is meant to flow."]]}
+];
+const RANKS=["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Page","Knight","Queen","King"];
+const CARDS=[];
+MAJ.forEach((m,i)=>CARDS.push({name:m[0],riddle:m[1],up:m[2],rev:m[3],suit:-1,img:"cards/m"+String(i).padStart(2,"0")+".jpg"}));
+SUITS.forEach((s,si)=>s.cards.forEach((c,i)=>CARDS.push({name:RANKS[i]+" of "+s.name,riddle:c[0],up:c[1],rev:c[2],suit:si,img:"cards/"+s.key+String(i+1).padStart(2,"0")+".jpg"})));
+
+/* ---------- the arrangements: [x, y, place, what it asks] in card-cell units ---------- */
+const SPREADS={
+  candle:{name:"The Candle",blurb:"One card by one flame. A quick answer, or the shape of the day.",pos:[[0,0,"The flame","what wants your attention now"]]},
+  road:{name:"The Road",blurb:"Three cards in a line: where you came from, where you stand, where it leads.",pos:[[0,0,"Behind you","what brought you here"],[1,0,"Where you stand","the truth of this moment"],[2,0,"Ahead","where this is heading"]]},
+  crossroads:{name:"The Crossroads",blurb:"Five cards for a choice between two paths.",pos:[[1,.6,"You at the fork","how you stand before the choice"],[0,0,"The left-hand road","what the first path holds"],[2,0,"The right-hand road","what the second path holds"],[0,1.2,"What you cannot see","the thing hidden from you"],[2,1.2,"The counsel","how to choose"]]},
+  horseshoe:{name:"The Horseshoe",blurb:"Seven cards hung like a lucky shoe. A full telling of one matter.",pos:[[0,0,"What has passed","the history that still speaks"],[0,1,"What is now","the matter as it stands"],[1,1.7,"What is hidden","the thing working unseen"],[2,1.8,"What stands in the way","the obstacle"],[3,1.7,"Those around you","how others bear on this"],[4,1,"What to do","the advice"],[4,0,"Where it leads","the likely end"]]},
+  celtic:{name:"The Celtic Cross",blurb:"Ten cards, the old long reading. For a question with roots.",pos:[[1.25,1.5,"The heart of it","the matter itself"],[1.25,1.5,"What crosses you","the challenge laid across it",1],[1.25,2.5,"The root beneath","what this grows from"],[0,1.5,"Behind you","what is passing away"],[1.25,.5,"The crown above","what you are reaching for"],[2.5,1.5,"Before you","what comes next"],[3.75,3,"Yourself","how you stand in this"],[3.75,2,"Your house","the people and place around you"],[3.75,1,"Hopes and fears","what you wish and dread"],[3.75,0,"The outcome","where it all tends"]]}
+};
+const CX=1.14, CY=1.84, RATIO=1.72;
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function rnd(){const a=new Uint32Array(1);try{crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}}
+const ri=n=>Math.floor(rnd()*n);
+function mix(a){for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let state;
+function fresh(keep){
+  return {phase:"intent",intention:keep?keep.intention:"",spread:keep?keep.spread:"road",
+    deck:mix(CARDS.map((_,i)=>({c:i,r:rnd()<.3}))),shuffles:0,taken:[],picks:[],flipped:[],guess:[],opts:[],sel:0};
+}
+function coins(n){
+  let v=0;try{v=parseInt(localStorage.getItem("wagon-coins")||"0",10)||0}catch(e){}
+  if(n){v+=n;try{localStorage.setItem("wagon-coins",String(v))}catch(e){}}
+  $("coins").textContent=v;return v;
+}
+
+/* ---------- render ---------- */
+const ORDER=["intent","shuffle","pick","read"];
+function render(){
+  ORDER.forEach(p=>{$("p-"+p).hidden=state.phase!==p});
+  const at=ORDER.indexOf(state.phase);
+  [...$("steps").children].forEach((li,i)=>{li.className=i===at?"on":i<at?"done":"";if(i===at)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current")});
+  ({intent:rIntent,shuffle:rShuffle,pick:rPick,read:rRead})[state.phase]();
+}
+function go(p){state.phase=p;render();$("steps").scrollIntoView({block:"start",behavior:calm?"auto":"smooth"})}
+
+function rIntent(){
+  $("intention").value=state.intention;
+  $("spreads").innerHTML=Object.entries(SPREADS).map(([k,s])=>{
+    const mx=Math.max(...s.pos.map(p=>p[0])),my=Math.max(...s.pos.map(p=>p[1]));
+    const u=Math.min(90/(mx*CX+1),66/(my*CY+RATIO));
+    const dots=s.pos.map(p=>p[4]
+      ?`<i style="left:${p[0]*CX*u-(RATIO-1)*u/2}px;top:${p[1]*CY*u+(RATIO-1)*u/2}px;width:${RATIO*u}px;height:${u}px"></i>`
+      :`<i style="left:${p[0]*CX*u}px;top:${p[1]*CY*u}px;width:${u}px;height:${RATIO*u}px"></i>`).join("");
+    return `<label><input type="radio" name="spread" id="sp-${k}" value="${k}" ${k===state.spread?"checked":""}>
+      <span class="mini" aria-hidden="true">${dots}</span><span class="nm">${s.name}</span>
+      <span class="ct">${s.pos.length} ${s.pos.length>1?"cards":"card"}</span><span class="bl">${s.blurb}</span></label>`}).join("");
+}
+
+function rShuffle(){
+  const d=$("deck");
+  if(!d.children.length){for(let i=0;i<16;i++){const c=document.createElement("div");c.className="cardback";c.style.left=(-i*.7)+"px";c.style.top=(-i*.9)+"px";d.appendChild(c)}}
+  $("holding").textContent=state.intention?"You are holding: “"+state.intention+"”":"You are holding an open question.";
+  tally();
+}
+const SAYS={riffle:["Hear that? Like a pigeon taking off.","Good. The halves are getting to know each other."],
+  overhand:["Slow hands. My grandmother shuffled like that.","Drop them like you are sowing seed."],
+  scatter:["Ha! Make a mess of them. Some will turn on their heads.","Stir the pot, stir the pot."],
+  cut:["The pile you chose was already choosing you.","A good cut. The top card just changed its mind."]};
+function tally(msg){
+  const n=state.shuffles;
+  $("tally").textContent=n?`Shuffled ${n} ${n===1?"time":"times"}.`:"";
+  $("toPick").disabled=!n;$("pickHint").hidden=!!n;
+  if(msg)$("shuffleSay").textContent=msg;
+}
+let busy=false;
+function anim(el,frames,o){if(calm)return Promise.resolve();return el.animate(frames,Object.assign({duration:700,easing:"ease-in-out"},o)).finished.catch(()=>{})}
+async function shuffle(kind){
+  if(busy)return;busy=true;
+  const cs=[...$("deck").children],D=state.deck;
+  if(kind==="riffle"){
+    const cut=33+ri(13),L=D.slice(0,cut),R=D.slice(cut),out=[];
+    while(L.length||R.length){out.push(rnd()<L.length/(L.length+R.length)?L.shift():R.shift())}
+    state.deck=out;
+    await Promise.all(cs.map((c,i)=>{const s=i%2?1:-1;return anim(c,[{transform:"none"},{transform:`translateX(${s*70}%) rotate(${s*9}deg)`,offset:.35},{transform:`translateX(${s*70}%) rotate(${s*9}deg)`,offset:.35+i*.025},{transform:"none"}],{duration:1100})}));
+  }else if(kind==="overhand"){
+    const src=D.slice(),out=[];
+    while(src.length){out.unshift(...src.splice(0,1+ri(9)))}
+    state.deck=out;
+    await Promise.all(cs.map((c,i)=>anim(c,[{transform:"none"},{transform:"translateY(-105%) rotate(-4deg)"},{transform:"none"}],{duration:520,delay:(15-i)*55})));
+  }else if(kind==="scatter"){
+    mix(D);D.forEach(x=>{if(rnd()<.35)x.r=!x.r});
+    await Promise.all(cs.map(c=>{const t=`translate(${(rnd()*260-130).toFixed(0)}%,${(rnd()*70-35).toFixed(0)}%) rotate(${(rnd()*360).toFixed(0)}deg)`;
+      return anim(c,[{transform:"none"},{transform:t,offset:.3},{transform:t,offset:.65},{transform:"none"}],{duration:1500})}));
+  }
+  state.shuffles++;busy=false;
+  tally(SAYS[kind][ri(2)]);
+}
+const pileOf=i=>i<5?2:i<11?1:0; /* top cards of the stack are the last children */
+function startCut(){
+  if(busy)return;busy=true;
+  [...$("deck").children].forEach((c,i)=>{c.style.transition=calm?"none":"transform .5s";c.style.transform=`translateX(${(pileOf(i)-1)*112}%)`;c.dataset.pile=pileOf(i)});
+  $("deck").classList.add("cutting");$("shuffleBtns").hidden=true;$("cutBtns").hidden=false;
+  $("shuffleSay").textContent="Three piles. One of them is warmer than the others.";
+}
+function endCut(g){
+  const a=22+ri(9),b=48+ri(9),D=state.deck,piles=[D.slice(0,a),D.slice(a,b),D.slice(b)];
+  state.deck=piles[g].concat(...piles.filter((_,i)=>i!==g));
+  [...$("deck").children].forEach(c=>{c.style.transform="none"});
+  $("deck").classList.remove("cutting");$("shuffleBtns").hidden=false;$("cutBtns").hidden=true;
+  state.shuffles++;busy=false;tally(SAYS.cut[ri(2)]);
+}
+
+function rPick(){
+  const sp=SPREADS[state.spread],n=sp.pos.length,k=state.picks.length;
+  $("slots").innerHTML=sp.pos.map((p,i)=>`<li class="${i<k?"got":i===k?"next":""}">${i+1}. ${p[2]}</li>`).join("");
+  $("pickSay").textContent=k<n?(k?`${n-k} more. This one is for “${sp.pos[k][2]}”.`:`Do not think. Let your hand go where it is warm. Draw ${n===1?"one card":n+" cards"}.`):"There. The cards are chosen.";
+  $("fan").innerHTML=state.deck.map((_,i)=>`<button type="button" class="cardback${state.taken.includes(i)?" gone":""}" data-i="${i}" style="--tilt:${(Math.sin(i*1.7)*4).toFixed(1)}deg" aria-label="Card ${i+1} of 78, face down"></button>`).join("");
+  $("autoPick").hidden=k>=n;
+}
+function pick(i){
+  const n=SPREADS[state.spread].pos.length;
+  if(state.picks.length>=n||state.taken.includes(i))return;
+  state.taken.push(i);state.picks.push(state.deck[i]);
+  rPick();
+  if(state.picks.length>=n){state.flipped=Array(n).fill(false);state.guess=Array(n).fill(null);state.opts=[];state.sel=0;setTimeout(()=>go("read"),calm?0:650)}
+}
+
+function layout(){
+  const sp=SPREADS[state.spread],el=$("spread"),avail=$("spreadwrap").clientWidth||320;
+  const mx=Math.max(...sp.pos.map(p=>p[0])),my=Math.max(...sp.pos.map(p=>p[1]));
+  const cw=Math.max(40,Math.min(sp.pos.length===1?190:136,(avail-16)/(mx*CX+1)));
+  el.style.width=(mx*CX+1)*cw+"px";el.style.height=(my*CY+RATIO)*cw+"px";
+  [...el.children].forEach((s,i)=>{const p=sp.pos[i];s.style.left=p[0]*CX*cw+"px";s.style.top=p[1]*CY*cw+"px";s.style.width=cw+"px";s.style.height=RATIO*cw+"px"});
+}
+function rRead(){
+  const sp=SPREADS[state.spread];
+  $("spread").innerHTML=sp.pos.map((p,i)=>{
+    const pk=state.picks[i],c=CARDS[pk.c],f=state.flipped[i];
+    return `<button type="button" class="slot${p[4]?" cross":""}${f?" flipped":""}${i===state.sel?" sel":""}" data-s="${i}" aria-label="${i+1}. ${esc(p[2])}: ${f?esc(c.name)+(pk.r?", reversed":""):"face down"}">
+      <span class="num" aria-hidden="true">${i+1}</span><span class="inner"><span class="face cardback"></span>
+      <span class="face front">${f?`<img src="${c.img}" alt="" class="${pk.r?"rev":""}">`:""}</span></span></button>`}).join("");
+  layout();rBill();
+}
+function rBill(){
+  const sp=SPREADS[state.spread],i=state.sel,p=sp.pos[i],pk=state.picks[i],c=CARDS[pk.c],n=sp.pos.length;
+  const left=state.flipped.filter(x=>!x).length;
+  let h="";
+  if(n>1)h+=`<ul class="places">${sp.pos.map((q,j)=>`<li><button type="button" data-go="${j}" class="${state.flipped[j]?"turned":""}" ${j===i?'aria-current="true"':""}>${j+1}. ${q[2]}</button></li>`).join("")}</ul>`;
+  h+=`<p class="where">${i+1}. ${p[2]}</p><p class="ask">This place shows ${p[3]}.</p>`;
+  if(!state.flipped[i]){
+    if(!state.opts[i]){const same=CARDS.map((x,j)=>j).filter(j=>j!==pk.c&&CARDS[j].suit===c.suit);const a=same[ri(same.length)];let b;do{b=ri(78)}while(b===pk.c||b===a);state.opts[i]=mix([pk.c,a,b])}
+    h+=`<p class="riddle">${c.riddle} Which card am I?</p><div class="opts">${state.opts[i].map(o=>`<button type="button" data-guess="${o}">${CARDS[o].name}</button>`).join("")}</div>
+      <button type="button" class="linkbtn" data-guess="-1">No riddles. Just turn it over.</button>`;
+  }else{
+    const g=state.guess[i];
+    if(g===true)h+=`<p class="verdict">You named it. A coin rings in the bowl.</p>`;
+    else if(g===false)h+=`<p class="verdict">Not that one. The card forgives you.</p>`;
+    h+=`<div class="shown"><img src="${c.img}" alt="${esc(c.name)}${pk.r?", upside down":""}" class="${pk.r?"rev":""}"><div>
+      <h3>${c.name}${pk.r?" <small>reversed</small>":""}</h3><p>${pk.r?c.rev:c.up}</p></div></div>`;
+    if(left){h+=`<button type="button" class="btn" data-next="1">Next card</button>`}
+  }
+  if(!left)h+=closing();
+  $("bill").innerHTML=h;
+}
+function closing(){
+  const sp=SPREADS[state.spread],P=state.picks,n=P.length;
+  const maj=P.filter(x=>CARDS[x.c].suit<0).length,rev=P.filter(x=>x.r).length;
+  const cnt=[0,0,0,0];P.forEach(x=>{const s=CARDS[x.c].suit;if(s>=0)cnt[s]++});
+  const top=Math.max(...cnt),lines=[];
+  if(n>1){
+    if(maj*2>=n)lines.push(`${maj} of your ${n} cards come from the great trumps. Large forces are moving here, bigger than one week's choices.`);
+    else if(maj===0)lines.push("No great trumps came. This is everyday matter, and it sits in your own hands.");
+    if(top>=2&&cnt.filter(x=>x===top).length===1)lines.push(SUITS[cnt.indexOf(top)].say);
+    if(rev*2>n)lines.push("Most of the cards arrived on their heads. Much of this is turned inward, or waiting on you to unblock it.");
+    else if(rev===0)lines.push("Every card stands upright. The way is open and the energy runs clean.");
+  }
+  const last=P[n-1],lc=CARDS[last.c];
+  lines.push(`${n>1?"The card to carry out of the wagon is":"Carry"} ${lc.name}${last.r?" reversed":""}${n>1?`, in the place of “${sp.pos[n-1][2]}”`:" with you today"}. ${last.r?lc.rev:lc.up}`);
+  const won=state.guess.filter(x=>x===true).length;
+  return `<div class="closing"><h3>The teller's last word</h3>
+    <p class="ask">${state.intention?"You asked: “"+esc(state.intention)+"”":"You came with an open question."}</p>
+    ${lines.map(l=>`<p>${l}</p>`).join("")}
+    <p class="ask">Riddles answered: ${won} of ${n}.</p>
+    <div class="row"><button type="button" class="btn" data-copy="1">Copy the reading</button><button type="button" class="btn quiet" style="color:var(--ink);border-color:var(--velvet)" data-again="1">Shuffle again</button></div>
+    <p class="ask" id="copymsg" hidden></p><textarea id="copyout" readonly hidden aria-label="The reading as text"></textarea></div>`;
+}
+function readingText(){
+  const sp=SPREADS[state.spread];
+  return [sp.name+" — "+(state.intention||"an open question"),""].concat(sp.pos.map((p,i)=>{const pk=state.picks[i],c=CARDS[pk.c];
+    return `${i+1}. ${p[2]}: ${c.name}${pk.r?" (reversed)":""}\n   ${pk.r?c.rev:c.up}`})).join("\n");
+}
+function turn(i,g){
+  if(state.flipped[i])return;
+  const pk=state.picks[i];
+  if(g>=0){state.guess[i]=g===pk.c;if(state.guess[i])coins(1)}
+  state.flipped[i]=true;state.sel=i;
+  const s=$("spread").children[i];
+  s.querySelector(".front").innerHTML=`<img src="${CARDS[pk.c].img}" alt="" class="${pk.r?"rev":""}">`;
+  s.classList.add("flipped");s.setAttribute("aria-label",`${i+1}. ${SPREADS[state.spread].pos[i][2]}: ${CARDS[pk.c].name}${pk.r?", reversed":""}`);
+  rBill();
+}
+function select(i){state.sel=i;[...$("spread").children].forEach((s,j)=>s.classList.toggle("sel",j===i));rBill()}
+
+/* ---------- wiring ---------- */
+function wire(){
+  $("intention").addEventListener("input",e=>{state.intention=e.target.value.trim()});
+  document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{$("intention").value=state.intention=b.textContent}));
+  $("spreads").addEventListener("change",e=>{state.spread=e.target.value});
+  $("toShuffle").addEventListener("click",()=>go("shuffle"));
+  $("shuffleBtns").addEventListener("click",e=>{const k=e.target.dataset.sh;if(!k)return;k==="cut"?startCut():shuffle(k)});
+  $("cutBtns").addEventListener("click",e=>{if(e.target.dataset.pile)endCut(+e.target.dataset.pile)});
+  $("deck").addEventListener("click",e=>{if($("deck").classList.contains("cutting")&&e.target.dataset.pile)endCut(+e.target.dataset.pile)});
+  $("toPick").addEventListener("click",()=>{if(!busy)go("pick")});
+  $("fan").addEventListener("click",e=>{if(e.target.dataset.i)pick(+e.target.dataset.i)});
+  $("autoPick").addEventListener("click",()=>{const n=SPREADS[state.spread].pos.length;while(state.picks.length<n){let i;do{i=ri(78)}while(state.taken.includes(i));pick(i)}});
+  $("spread").addEventListener("click",e=>{const s=e.target.closest(".slot");if(s)select(+s.dataset.s)});
+  $("bill").addEventListener("click",e=>{
+    const t=e.target.closest("button");if(!t)return;
+    if(t.dataset.go)select(+t.dataset.go);
+    else if(t.dataset.guess)turn(state.sel,+t.dataset.guess);
+    else if(t.dataset.next){const j=state.flipped.findIndex(x=>!x);if(j>=0)select(j)}
+    else if(t.dataset.again){const k={intention:state.intention,spread:state.spread};state=fresh(k);state.phase="shuffle";render()}
+    else if(t.dataset.copy){
+      const txt=readingText(),m=$("copymsg");m.hidden=false;
+      const fail=()=>{m.textContent="Copying is blocked here. Select the text below instead.";const o=$("copyout");o.hidden=false;o.value=txt;o.select()};
+      try{navigator.clipboard.writeText(txt).then(()=>{m.textContent="Copied. Fold it into your pocket."},fail)}catch(err){fail()}
+    }
+  });
+  $("restart").addEventListener("click",()=>{state=fresh();render()});
+  new ResizeObserver(()=>{if(state.phase==="read")layout()}).observe($("spreadwrap"));
+}
+
+/* ---------- candle dust ---------- */
+function motes(){
+  if(calm)return;
+  const c=$("motes"),x=c.getContext("2d");let W,H;
+  const fit=()=>{W=c.width=innerWidth;H=c.height=innerHeight};fit();addEventListener("resize",fit);
+  const P=Array.from({length:42},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,s:.00015+Math.random()*.0004,p:Math.random()*6.28}));
+  (function tick(t){
+    x.clearRect(0,0,W,H);
+    for(const m of P){m.y-=m.s;if(m.y<-.02)m.y=1.02;
+      const a=.25+.35*Math.sin(t/900+m.p);
+      x.fillStyle=`rgba(240,196,110,${a.toFixed(3)})`;
+      x.beginPath();x.arc((m.x+Math.sin(t/4000+m.p)*.012)*W,m.y*H,m.r,0,6.28);x.fill()}
+    requestAnimationFrame(tick)})(0);
+}
+
+function start(saved){
+  state=saved&&saved.deck&&saved.deck.length===78?saved:fresh();
+  coins(0);wire();render();motes();
+  window.claude?.hot?.snapshot?.(()=>state);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
