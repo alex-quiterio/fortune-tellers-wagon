@@ -79,11 +79,15 @@
           <p class="hint" id="holding"></p>
           <div class="felt"><div id="deck" aria-hidden="true"></div></div>
           <div class="row" id="shuffleBtns">
+            <label class="times" for="times"
+              >Times <input type="number" id="times" min="1" max="21" step="1" value="1" inputmode="numeric"
+            /></label>
             <button class="btn quiet" type="button" data-sh="riffle">Riffle</button>
             <button class="btn quiet" type="button" data-sh="overhand">Overhand</button>
             <button class="btn quiet" type="button" data-sh="scatter">Scatter on the cloth</button>
             <button class="btn quiet" type="button" data-sh="cut">Cut in three</button>
           </div>
+          <p class="hint">Riffle, overhand and scatter repeat as many times as the box says, up to 21. A cut is always one cut.</p>
           <div class="row" id="cutBtns" hidden>
             <span class="hint">Which pile calls you? It goes on top.</span>
             <button class="btn quiet" type="button" data-pile="0">Left</button>

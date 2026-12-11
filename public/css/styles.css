@@ -720,6 +720,19 @@ label.lab small {
   opacity: 0.8;
   margin-left: 0.4em;
 }
+.times {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  color: var(--brass);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.times input {
+  width: 4.4em;
+  font-family: var(--body);
+}
+.times input,
 input[type="date"] {
   padding: 8px 12px;
   border-radius: 8px;

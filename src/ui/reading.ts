@@ -75,53 +75,69 @@ function tally(say?: string): void {
 
 interface Move {
   apply: (deck: Drawn[]) => Drawn[];
-  show: (cards: HTMLElement[]) => Promise<unknown>[];
+  /** speed 1 is the full flourish; higher plays it faster. */
+  show: (cards: HTMLElement[], speed: number) => Promise<unknown>[];
 }
 type MoveKind = "riffle" | "overhand" | "scatter";
 
 const MOVES: Record<MoveKind, Move> = {
   riffle: {
     apply: riffle,
-    show: (cards) =>
+    show: (cards, speed) =>
       cards.map((c, i) => {
         const s = i % 2 ? 1 : -1;
         const out = `translateX(${s * 70}%) rotate(${s * 9}deg)`;
         return anim(
           c,
           [{ transform: "none" }, { transform: out, offset: 0.35 }, { transform: out, offset: 0.35 + i * 0.025 }, { transform: "none" }],
-          { duration: 1100 },
+          { duration: 1100 / speed },
         );
       }),
   },
   overhand: {
     apply: overhand,
-    show: (cards) =>
+    show: (cards, speed) =>
       cards.map((c, i) =>
         anim(c, [{ transform: "none" }, { transform: "translateY(-105%) rotate(-4deg)" }, { transform: "none" }], {
-          duration: 520,
-          delay: (STACK - 1 - i) * 55,
+          duration: 520 / speed,
+          delay: ((STACK - 1 - i) * 55) / speed,
         }),
       ),
   },
   scatter: {
     apply: scatter,
-    show: (cards) =>
+    show: (cards, speed) =>
       cards.map((c) => {
         const t = `translate(${(rnd() * 260 - 130).toFixed(0)}%,${(rnd() * 70 - 35).toFixed(0)}%) rotate(${(rnd() * 360).toFixed(0)}deg)`;
         return anim(c, [{ transform: "none" }, { transform: t, offset: 0.3 }, { transform: t, offset: 0.65 }, { transform: "none" }], {
-          duration: 1500,
+          duration: 1500 / speed,
         });
       }),
   },
 };
 const isMove = (kind: string): kind is MoveKind => kind in MOVES;
 
-async function shuffle(kind: MoveKind): Promise<void> {
+const MAX_TIMES = 21;
+
+/** How many times to repeat a shuffle, from the Times box, kept between 1 and MAX_TIMES. */
+function timesAsked(): number {
+  const box = $<HTMLInputElement>("times");
+  const n = Math.min(MAX_TIMES, Math.max(1, Math.round(Number(box.value)) || 1));
+  box.value = String(n);
+  return n;
+}
+
+/** Do one kind of shuffle a number of times, faster the more there are. */
+async function shuffle(kind: MoveKind, times: number): Promise<void> {
   if (busy) return;
   busy = true;
-  state.deck = MOVES[kind].apply(state.deck);
-  await Promise.all(MOVES[kind].show(kids("deck")));
-  state.shuffles++;
+  const speed = Math.min(6, Math.max(1, times / 2.5));
+  for (let k = 0; k < times; k++) {
+    state.deck = MOVES[kind].apply(state.deck);
+    await Promise.all(MOVES[kind].show(kids("deck"), speed));
+    state.shuffles++;
+    tally(times > 1 ? `${k + 1} of ${times}…` : undefined);
+  }
   busy = false;
   tally(SAYS[kind][ri(2)]);
 }
@@ -437,7 +453,7 @@ export function initReading(): void {
     const kind = clickedButton(e)?.dataset.sh;
     if (!kind) return;
     if (kind === "cut") startCut();
-    else if (isMove(kind)) void shuffle(kind);
+    else if (isMove(kind)) void shuffle(kind, timesAsked());
   });
   $("cutBtns").addEventListener("click", (e) => {
     const pile = clickedButton(e)?.dataset.pile;
