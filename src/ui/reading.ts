@@ -145,29 +145,47 @@ async function shuffle(kind: MoveKind, times: number): Promise<void> {
 /* the top cards of the stack are the last children */
 const pileOf = (i: number): number => (i < 5 ? 2 : i < 11 ? 1 : 0);
 
-function startCut(): void {
-  if (busy) return;
-  busy = true;
+/** Cuts asked for in this round, and how many are done. */
+let cuts = { asked: 0, done: 0 };
+
+function splitPiles(): void {
   kids("deck").forEach((c, i) => {
     c.style.transition = calm ? "none" : "transform .5s";
     c.style.transform = `translateX(${(pileOf(i) - 1) * 112}%)`;
     c.dataset.pile = String(pileOf(i));
   });
   $("deck").classList.add("cutting");
+  const count = cuts.asked > 1 ? ` Cut ${cuts.done + 1} of ${cuts.asked}.` : "";
+  $("shuffleSay").textContent = `Three piles. One of them is warmer than the others.${count}`;
+}
+
+/** Cut the deck in three a number of times; you choose a pile each time. */
+function startCut(times: number): void {
+  if (busy) return;
+  busy = true;
+  cuts = { asked: times, done: 0 };
   $("shuffleBtns").hidden = true;
   $("cutBtns").hidden = false;
-  $("shuffleSay").textContent = "Three piles. One of them is warmer than the others.";
+  splitPiles();
 }
 
 function endCut(pile: number): void {
+  if (!$("deck").classList.contains("cutting")) return;
   state.deck = cutDeck(state.deck, pile);
   kids("deck").forEach((c) => {
     c.style.transform = "none";
   });
   $("deck").classList.remove("cutting");
+  state.shuffles++;
+  cuts.done++;
+  if (cuts.done < cuts.asked) {
+    /* gather the deck, then lay out three piles again */
+    tally();
+    setTimeout(splitPiles, calm ? 0 : 550);
+    return;
+  }
   $("shuffleBtns").hidden = false;
   $("cutBtns").hidden = true;
-  state.shuffles++;
   busy = false;
   tally(SAYS.cut[ri(2)]);
 }
@@ -452,7 +470,7 @@ export function initReading(): void {
   $("shuffleBtns").addEventListener("click", (e) => {
     const kind = clickedButton(e)?.dataset.sh;
     if (!kind) return;
-    if (kind === "cut") startCut();
+    if (kind === "cut") startCut(timesAsked());
     else if (isMove(kind)) void shuffle(kind, timesAsked());
   });
   $("cutBtns").addEventListener("click", (e) => {
