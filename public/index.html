@@ -12,9 +12,6 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#5c1231" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
@@ -187,6 +184,14 @@
         </section>
       </main>
 
+      <aside class="keep" id="keep" aria-label="Use without internet">
+        <div>
+          <h2>Take the wagon with you</h2>
+          <p id="keepSay" aria-live="polite">Checking whether this browser can keep the cards…</p>
+          <p class="hint" id="keepHow" hidden></p>
+        </div>
+        <button class="btn" id="install" type="button" hidden>Install the app</button>
+      </aside>
       <footer>
         Card art: the Rider–Waite–Smith deck, drawn by Pamela Colman Smith in 1909, public domain, via Wikimedia Commons. For play and
         reflection; the cards advise, you decide.

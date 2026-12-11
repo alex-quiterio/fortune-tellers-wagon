@@ -1,3 +1,25 @@
+/* The fonts live in the repo so the app works with no internet. Both are under the SIL Open Font License. */
+@font-face {
+  font-family: "Berkshire Swash";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/berkshire-swash.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IM Fell English";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/im-fell-english.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IM Fell English";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/im-fell-english-italic.woff2") format("woff2");
+}
 /* Layout idea: a striped awning over one velvet table; the table holds the current step, a cream handbill holds the words. */
 :root {
   color-scheme: dark;
@@ -1741,5 +1763,36 @@ input[type="search"] {
   }
   .lastword .closing {
     gap: 14px;
+  }
+}
+
+/* ---------- take the wagon with you (offline install) ---------- */
+.keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  border: 1px dashed var(--brass);
+  border-radius: 12px;
+}
+.keep > div {
+  flex: 1 1 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.keep h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--brass);
+}
+.keep p {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .keep .btn {
+    width: 100%;
   }
 }

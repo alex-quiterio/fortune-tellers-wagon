@@ -80,6 +80,14 @@ Aces, faces and all 22 trumps fight in their own way:
 
 After each trick the table shows how each card's power added up and who scored what. The teller chooses her card by weighing it against everything she cannot see, and she commits before you play.
 
+## Use it without internet
+
+Open the site once while online. It stores all of its files (about 12 MB: the code, the fonts and the 78 card pictures) on the device, and says "Packed" at the bottom of the page when that is done. From then on it opens with no connection.
+
+To get it as an app with its own icon, press **Install the app** at the bottom of the page (Chrome, Edge, Android). On an iPhone or iPad use Share, then "Add to Home Screen"; in Safari on a Mac use File, then "Add to Dock".
+
+How it works: `public/sw.js` is a service worker that serves stored files first. `scripts/precache.js` runs at the end of the build and writes the file list and a content hash into `dist/sw.js`, so every deploy replaces the stored copy on the next visit. The fonts (Berkshire Swash and IM Fell English, SIL Open Font License) are in `public/fonts/`.
+
 ## The card book
 
 A third tab lists all 78 cards face up. Search by name or by a word such as "hope", or filter by great trumps or suit. Each card shows its riddle, upright and reversed meanings, number, stars, symbols and its duel stats. `#book` in the address opens it directly.

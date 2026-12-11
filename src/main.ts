@@ -8,6 +8,7 @@ import { initReading } from "./ui/reading.ts";
 import { initDuel, startDuel, duelIsCurrent } from "./ui/duel.ts";
 import { initBook } from "./ui/book.ts";
 import { initMotes } from "./ui/motes.ts";
+import { initInstall } from "./ui/install.ts";
 import type { GameState } from "./types.ts";
 
 /** The hot-reload hooks the Claude artifact viewer offers. Absent everywhere else. */
@@ -69,6 +70,7 @@ function start(saved: Partial<GameState>): void {
   initBook();
   initModes();
   initMotes();
+  initInstall();
   render();
   window.claude?.hot?.snapshot?.(() => state);
 }

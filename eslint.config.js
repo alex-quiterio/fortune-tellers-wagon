@@ -45,7 +45,8 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { files: ["src/**/*.ts"], languageOptions: { globals: globals.browser } },
-  { files: ["tests/**/*.ts", "eslint.config.js"], languageOptions: { globals: globals.node } },
+  { files: ["tests/**/*.ts", "eslint.config.js", "scripts/**/*.js"], languageOptions: { globals: globals.node } },
+  { files: ["public/sw.js"], languageOptions: { globals: globals.serviceworker } },
   {
     rules: {
       eqeqeq: "error",
