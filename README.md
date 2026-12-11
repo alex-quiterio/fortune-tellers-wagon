@@ -2,6 +2,8 @@
 
 A tarot game for the browser, set at a fortune-teller's caravan table: velvet cloth, brass, a striped awning and one candle. It uses all 78 cards of the Rider–Waite–Smith deck.
 
+**Play it:** https://alex-quiterio.github.io/fortune-tellers-wagon/ (add `#duel` to open the duel directly)
+
 ![The opening screen: set an intention and choose an arrangement](docs/screenshot.png)
 
 ## Two ways to play
@@ -23,15 +25,49 @@ A tarot game for the browser, set at a fortune-teller's caravan table: velvet cl
 
 ### A duel with the teller
 
-A trick-taking game, one against the computer.
+A card fight, one against the computer, first to 21 points.
 
-- You and the teller each hold five cards. She lays one face down and gives one true hint: its suit, or how big it is. You answer with a card, and both are turned.
-- Between two suit cards the higher number wins. Ace counts 1, Page 11, Knight 12, Queen 13, King 14.
-- The elements add 4 to the favoured card: Cups beat Wands, Wands beat Pentacles, Pentacles beat Swords, Swords beat Cups.
-- A great trump beats any suit card. Between two trumps the higher number wins.
-- The Fool beats every other trump and loses to every suit card.
-- A tie leaves the trick on the table, so the next one is worth one more.
-- First to five wins. Beating the teller pays three coins into the bowl.
+Every card is a fighter with three things printed on it: a **power**, an **element**, and a **price on its head**, which is what the other side scores when it falls.
+
+- The teller lays a card face down and gives one true hint: its element, its strength, or what sort of card it is. You answer from a hand of five, both are turned, and the higher power wins.
+- Water beats fire, fire beats earth, earth beats air, air beats water. The favoured card fights with 3 more. Wands are fire, Cups water, Swords air, Pentacles earth, and every great trump has an element too.
+- The winner scores the price of the fallen card: 2 for a number card, 3 for a face, 5 for a great trump.
+- A tie leaves 2 points on the cloth for whoever wins next.
+- Beating the teller pays three coins into the bowl.
+
+Aces, faces and all 22 trumps fight in their own way:
+
+| Card | Power | Ability |
+| --- | --- | --- |
+| Ace | 1 | **Giant-killer.** Beats any card with a base power of 13 or more |
+| Page | 11 | **Slip away.** Falls for nothing |
+| Knight | 12 | **Charge.** A win scores 1 more |
+| Queen | 13 | **Grace.** If she falls, the winner scores only 1 |
+| King | 14 | **Crown.** Wins ties |
+| The Fool | 0 | **Wild leap.** Beats every great trump, loses to every suit card |
+| The Magician | 11 | **Sleight.** Against a suit card he wears its power, plus 1 |
+| The High Priestess | 10 | **Second sight.** The teller's next card lies face up (played by her: no hint next time) |
+| The Empress | 12 | **Harvest.** A win scores 2 more |
+| The Emperor | 14 | **Fortress.** If he falls, the winner scores only 2 |
+| The Hierophant | 11 | **Blessing.** The next card from the same hand fights with 3 more |
+| The Lovers | 10 | **Charm.** 6 more against a face card |
+| The Chariot | 13 | **Overrun.** A win by 4 or more scores 2 more |
+| Strength | 11 | **Courage.** 5 more against any card with a higher base power |
+| The Hermit | 10 | **Lantern.** 5 more while his side is behind |
+| Wheel of Fortune | 6–16 | **Spin.** Its power is rolled as it turns |
+| Justice | 12 | **Blind scales.** The rival's ability does not count, and nobody gets an element bonus |
+| The Hanged Man | 8 | **Surrender.** If he falls, his own side scores 3 and the winner nothing |
+| Death | 14 | **Reap.** A win also strips 2 points from the rival |
+| Temperance | 12 | **Measure.** Wins ties, and no element bonus works against her |
+| The Devil | 13 | **Bargain.** A win scores double, and he falls for double |
+| The Tower | 16 | **Ruin.** The strongest card, but playing it costs 1 point |
+| The Star | 11 | **Hope.** If she falls, her side still scores 2 |
+| The Moon | 12 | **Moonlight.** Rival number cards count backwards |
+| The Sun | 15 | **Radiance.** A win scores 1 more |
+| Judgement | 13 | **Rise.** On a win, draw an extra card |
+| The World | 14 | **Wholeness.** 3 more against every suit card, and no element bonus works against her |
+
+After each trick the table shows how each card's power added up and who scored what. The teller chooses her card by weighing it against everything she cannot see, and she commits before you play.
 
 ## Run it
 
@@ -66,7 +102,7 @@ js/
   core/               rules, no DOM, covered by tests
     random.js         random source and Fisher–Yates
     deck.js           the four shuffles, each a pure function
-    duel.js           trick rules, the teller's hints and her play
+    duel.js           fighters, abilities, scoring, the teller's play
     reading.js        riddle options, closing summary, copied text
   ui/                 one module per screen
     router.js         shows the section for the current phase

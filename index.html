@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fortune-teller's wagon tarot</title>
-<meta name="claude:search" content="A tarot card game set at a fortune-teller's caravan table. It has two modes. In a reading you set an intention, choose a spread (one card, three cards, crossroads, horseshoe or Celtic Cross), shuffle and cut the deck, pick cards from a fan, then solve a riddle to turn each card and read its meaning. In a duel you play tricks one against the computer, answering the teller's face-down card from a hand of five. Uses the 78 Rider-Waite-Smith card images, with velvet, brass and candlelight styling.">
+<meta name="claude:search" content="A tarot card game set at a fortune-teller's caravan table. It has two modes. In a reading you set an intention, choose a spread (one card, three cards, crossroads, horseshoe or Celtic Cross), shuffle and cut the deck, pick cards from a fan, then solve a riddle to turn each card and read its meaning. In a duel you fight the computer to 21 points: every card has a power, an element and its own ability. Uses the 78 Rider-Waite-Smith card images, with velvet, brass and candlelight styling.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
@@ -98,21 +98,25 @@
     <!-- duel: one against the teller -->
     <section class="phase" id="p-duel" hidden>
       <p class="teller" id="duelSay"></p>
-      <ul class="score" id="duelScore"></ul>
+      <div class="meters" id="duelScore"></div>
+      <ul class="score" id="duelChips"></ul>
+      <p class="wheel">Each beats the next, for 3 more power:
+        <span class="el el-1">Water</span> › <span class="el el-0">Fire</span> › <span class="el el-3">Earth</span> › <span class="el el-2">Air</span> › <span class="el el-1">Water</span></p>
       <div class="arena" id="arena"></div>
-      <p class="why" id="duelWhy" aria-live="polite" hidden></p>
+      <div class="why" id="duelWhy" aria-live="polite" hidden></div>
       <div class="row" id="duelBtns" style="justify-content:center"></div>
       <h3 class="sub">Your hand</h3>
       <div class="hand" id="hand"></div>
       <details class="rules">
         <summary>How the duel works</summary>
         <ul>
-          <li>You and the teller each hold five cards. She lays one face down and gives one true hint. You answer with a card from your hand, and both are turned.</li>
-          <li>Between two suit cards the higher number wins. Ace counts 1, Page 11, Knight 12, Queen 13, King 14.</li>
-          <li>The elements add 4 to the favoured card: Cups beat Wands, Wands beat Pentacles, Pentacles beat Swords, Swords beat Cups.</li>
-          <li>A great trump beats any suit card. Between two trumps the higher number wins.</li>
-          <li>The Fool beats every other trump and loses to every suit card.</li>
-          <li>A tie leaves the trick on the table, so the next one is worth one more. First to five wins, and beating the teller pays three coins into the bowl.</li>
+          <li>Every card is a fighter. The gold number is its power, the coloured tag its element, and it has a price on its head: what the other side scores when it falls.</li>
+          <li>The teller lays a card face down and gives one true hint. You answer from your hand, both are turned, and the higher power wins.</li>
+          <li>Wands are fire, Cups water, Swords air, Pentacles earth, and every great trump has an element too. Water beats fire, fire beats earth, earth beats air, air beats water: the favoured card fights with 3 more.</li>
+          <li>The winner scores the price of the fallen card: 2 for a number card, 3 for a Page, Knight, Queen or King, 5 for a great trump.</li>
+          <li>Aces, faces and all 22 trumps fight in their own way. The Ace topples the mighty, the Queen gives up little, Death strips points, the Devil doubles the stake. Each card in your hand says what it does.</li>
+          <li>A tie leaves 2 points on the cloth for whoever wins next.</li>
+          <li>First to 21 points wins. Beating the teller pays three coins into the bowl.</li>
         </ul>
       </details>
     </section>
