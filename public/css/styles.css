@@ -2584,3 +2584,13 @@ footer::before {
     text-align: center;
   }
 }
+
+/* buttons on the papyrus: compact, and side by side where there are two */
+.bill .btn {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  padding: 0.75em 1.25em;
+}
+.bill .row {
+  gap: 8px;
+}
