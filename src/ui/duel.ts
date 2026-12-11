@@ -2,7 +2,7 @@
 import { CARDS } from "../data/cards.ts";
 import { DUEL_VERSION, WIN_AT, PRIZE, ELEMENTS, fighter, fallsFor, newDuel, playCard, nextTrick, playerWon } from "../core/duel.ts";
 import { state } from "../state.ts";
-import { $, esc, coins, clickedButton } from "./dom.ts";
+import { $, esc, coins, clickedButton, calm, anim } from "./dom.ts";
 import { register } from "./router.ts";
 import type { Duel, Fighter, FightSide } from "../types.ts";
 
@@ -119,17 +119,110 @@ function drawDuel(): void {
       .join("") || `<p class="hint">Your hand is empty.</p>`;
 }
 
+/* ---------- the fight, acted out ---------- */
+const ELEMENT_COLOURS = ["#ff9a57", "#6fd0f2", "#e6defc", "#b5d46f"];
+/** How sparks of each element fly: [spread sideways, lift (negative rises), fall, size, round?] */
+const SPARK_STYLE: [number, number, number, number, boolean][] = [
+  [150, -190, 40, 7, true], // fire leaps upward
+  [170, -60, 210, 8, true], // water splashes and drops
+  [260, -40, 20, 5, true], // air drifts wide
+  [130, -30, 170, 10, false], // earth breaks into heavy shards
+];
+let fights = 0;
+
+function burst(arena: HTMLElement, el: number, big: boolean): void {
+  const clash = document.createElement("div");
+  clash.className = "clash";
+  clash.style.setProperty("--c", ELEMENT_COLOURS[el]);
+  arena.appendChild(clash);
+  const [wide, lift, fall, size, round] = SPARK_STYLE[el];
+  for (let k = 0; k < (big ? 34 : 22); k++) {
+    const spark = document.createElement("i");
+    const s = size * (0.5 + Math.random());
+    spark.style.cssText = `width:${s}px;height:${s}px;border-radius:${round ? "50%" : "2px"}`;
+    clash.appendChild(spark);
+    const dx = (Math.random() * 2 - 1) * wide;
+    const up = lift * (0.3 + Math.random());
+    void anim(
+      spark,
+      [
+        { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+        { transform: `translate(${dx * 0.7}px,${up}px) scale(1) rotate(${Math.random() * 200}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${dx}px,${up + fall * (0.5 + Math.random())}px) scale(0.2) rotate(${Math.random() * 500}deg)`, opacity: 0 },
+      ],
+      { duration: 800 + Math.random() * 600, easing: "cubic-bezier(.15,.7,.3,1)", fill: "forwards" },
+    );
+  }
+  setTimeout(() => clash.remove(), 1600);
+}
+
+/** Cards fly in, strike, burst in the winner's element; then the result settles and the points float up. */
+function fightFx(D: Duel): void {
+  const r = D.res;
+  if (calm || !r || D.mine === null) return;
+  const id = fights;
+  const arena = $("arena");
+  const figures = Array.from(arena.querySelectorAll("figure"));
+  const marks = figures.map((f) => f.className);
+  figures.forEach((f) => (f.className = "pending"));
+  arena.classList.add("fight");
+  for (const late of [$("duelWhy"), $("duelBtns"), $("duelScore")]) {
+    late.classList.remove("late");
+    void late.offsetWidth; // restart the animation
+    late.classList.add("late");
+  }
+  const winner = r.w > 0 ? D.mine : D.hers;
+  const el = Math.max(0, fighter(winner).el);
+
+  setTimeout(() => {
+    if (id !== fights) return;
+    burst(arena, r.w === 0 ? 2 : el, fighter(winner).kind === "trump");
+    const shout = r.rule?.includes(":") ? r.rule.split(":")[0] : r.w === 0 ? "A tie" : "";
+    if (shout && shout.length < 30) {
+      const banner = document.createElement("div");
+      banner.className = "shout";
+      banner.textContent = shout;
+      arena.appendChild(banner);
+      setTimeout(() => banner.remove(), 1500);
+    }
+  }, 600);
+
+  setTimeout(() => {
+    if (id !== fights) return;
+    figures.forEach((f, i) => (f.className = marks[i]));
+    /* figures are [the teller, you]; gain and strip are [you, the teller] */
+    [1, 0].forEach((side, i) => {
+      const net = r.gain[side] - r.strip[side];
+      if (!net) return;
+      const float = document.createElement("span");
+      float.className = `gainfx${net < 0 ? " loss" : ""}`;
+      float.textContent = `${net > 0 ? "+" : "\u2212"}${Math.abs(net)}`;
+      figures[i].querySelector(".pic")?.appendChild(float);
+      setTimeout(() => float.remove(), 1700);
+    });
+  }, 1000);
+
+  setTimeout(() => {
+    if (id === fights) arena.classList.remove("fight");
+  }, 2400);
+}
+
 export function initDuel(): void {
   register("duel", drawDuel);
   $("p-duel").addEventListener("click", (e) => {
     const t = clickedButton(e);
     const D = state.duel;
     if (!t || !D) return;
+    let fought = false;
     if (t.dataset.play) {
-      if (playCard(D, Number(t.dataset.play)) && playerWon(D)) coins(PRIZE);
+      const won = playCard(D, Number(t.dataset.play));
+      fought = D.mine !== null;
+      if (won && playerWon(D)) coins(PRIZE);
     } else if (t.dataset.next) nextTrick(D);
     else if (t.dataset.newduel) startDuel();
     else return;
+    fights++;
     drawDuel();
+    if (fought) fightFx(D);
   });
 }

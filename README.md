@@ -88,6 +88,10 @@ To get it as an app with its own icon, press **Install the app** at the bottom o
 
 How it works: `public/sw.js` is a service worker that serves stored files first. `scripts/precache.js` runs at the end of the build and writes the file list and a content hash into `dist/sw.js`, so every deploy replaces the stored copy on the next visit. The font (IM Fell English, SIL Open Font License) is in `public/fonts/`.
 
+## Share a reading as a picture
+
+When every card is turned, **Share as a picture** under the teller's last word draws the question, the spread, the places and the closing words onto one image. On a phone it opens the share sheet; elsewhere it saves a PNG. Nothing is uploaded: the picture is drawn in the browser (`src/ui/share.ts`).
+
 ## The card book
 
 A third tab lists all 78 cards face up. Search by name or by a word such as "hope", or filter by Major Arcana cards or suit. Each card shows its riddle, upright and reversed meanings, number, stars, symbols and its duel stats. `#book` in the address opens it directly.

@@ -2643,3 +2643,249 @@ input[type="number"],
 .fresh {
   background-color: #f3ecdd;
 }
+
+/* ---------- the duel, acted out: fly in, strike, burst, settle ---------- */
+.arena {
+  position: relative;
+}
+.arena.fight {
+  animation: quake 0.42s 0.6s;
+}
+.arena.fight figure:first-of-type .pic {
+  animation:
+    flyInTeller 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    strikeR 0.5s 0.42s ease-in-out;
+}
+.arena.fight figure:last-of-type .pic {
+  animation:
+    flyInYou 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    strikeL 0.5s 0.42s ease-in-out;
+}
+.arena.fight figure.pending figcaption {
+  opacity: 0;
+}
+.arena.fight figcaption {
+  transition: opacity 0.4s;
+}
+.arena.fight .won .pic {
+  animation: triumph 0.9s ease-out;
+}
+.arena.fight .lost .pic {
+  animation: beaten 0.7s ease-out;
+}
+.arena.fight .pw {
+  animation: pop 0.5s 0.62s both;
+}
+@keyframes flyInTeller {
+  from {
+    transform: translate(-70%, -40%) rotate(-16deg) scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes flyInYou {
+  from {
+    transform: translate(30%, 130%) rotate(14deg) scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes quake {
+  20% {
+    transform: translate(-7px, 3px);
+  }
+  40% {
+    transform: translate(6px, -4px);
+  }
+  60% {
+    transform: translate(-4px, 2px);
+  }
+  80% {
+    transform: translate(3px, -1px);
+  }
+}
+@keyframes triumph {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  35% {
+    transform: scale(1.12) rotate(-2deg);
+    filter: brightness(1.35);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes beaten {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(7%) rotate(9deg) scale(0.95);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pop {
+  0% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.7;
+  }
+  100% {
+    scale: 1;
+  }
+}
+/* the burst at the point of impact, in the winner's element */
+.clash {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--dc) * 0.86);
+  width: 0;
+  height: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.clash::before,
+.clash::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.clash::before {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--c);
+  box-shadow:
+    0 0 24px var(--c),
+    inset 0 0 14px var(--c);
+  animation: ring 0.75s ease-out forwards;
+}
+.clash::after {
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, #fff 0, var(--c) 30%, transparent 68%);
+  animation: flash 0.5s ease-out forwards;
+}
+.clash i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--c);
+  box-shadow: 0 0 10px var(--c);
+}
+@keyframes ring {
+  to {
+    width: calc(var(--dc) * 2.6);
+    height: calc(var(--dc) * 2.6);
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+@keyframes flash {
+  from {
+    scale: 0.2;
+    opacity: 1;
+  }
+  to {
+    scale: 2.4;
+    opacity: 0;
+  }
+}
+/* the name of the ability that decided it */
+.shout {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--dc) * 0.86);
+  z-index: 7;
+  translate: -50% -50%;
+  white-space: nowrap;
+  pointer-events: none;
+  font-style: italic;
+  font-size: clamp(1.5rem, 5vw, 2.6rem);
+  color: #fff8e3;
+  text-shadow:
+    0 0 6px var(--night),
+    0 0 18px var(--brass),
+    0 0 36px var(--brass);
+  animation: shout 1.4s ease-out forwards;
+}
+@keyframes shout {
+  0% {
+    scale: 0.4;
+    opacity: 0;
+  }
+  18% {
+    scale: 1.15;
+    opacity: 1;
+  }
+  70% {
+    scale: 1;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.05;
+    opacity: 0;
+    translate: -50% -110%;
+  }
+}
+/* points floating up off the card */
+.gainfx {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  z-index: 7;
+  translate: -50% 0;
+  pointer-events: none;
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  line-height: 1;
+  color: var(--brass);
+  text-shadow:
+    0 2px 0 var(--night),
+    0 0 20px rgba(224, 194, 122, 0.9);
+  animation: floatUp 1.6s ease-out forwards;
+}
+.gainfx.loss {
+  color: #ff8f8f;
+  text-shadow:
+    0 2px 0 var(--night),
+    0 0 20px rgba(255, 110, 110, 0.8);
+}
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    translate: -50% 20%;
+    scale: 0.6;
+  }
+  15% {
+    opacity: 1;
+    scale: 1.2;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% -160%;
+    scale: 1;
+  }
+}
+/* the verdict, the button and the new score wait for the blow to land */
+#duelWhy.late,
+#duelBtns.late {
+  animation: lateIn 0.45s 1.15s both;
+}
+#duelScore.late .meter > b {
+  animation: pop 0.5s 1s both;
+}
+@keyframes lateIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}

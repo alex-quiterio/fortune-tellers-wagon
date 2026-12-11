@@ -7,6 +7,7 @@ import { DECK_SIZE, riffle, overhand, scatter, cutDeck } from "../core/deck.ts";
 import { riddleOptions, summaryLines, readingText } from "../core/reading.ts";
 import { numberReading, lifePath, birthCards } from "../core/numerology.ts";
 import { loreHtml } from "./lore.ts";
+import { shareReadingImage } from "./share.ts";
 import { state, reset, freshReading } from "../state.ts";
 import { $, esc, calm, anim, coins, clickedButton } from "./dom.ts";
 import { register, render, go } from "./router.ts";
@@ -359,7 +360,7 @@ function closing(): string {
         <div class="quint"><img src="${quint.img}" alt="${esc(quint.name)}"><div>${paragraphs(numbers.lines)}</div></div>
         ${state.birth ? "" : `<p class="ask">Give your birth date on the first screen and the numbers will include your life path and birth cards.</p>`}</section>
     </div>
-    <div class="row"><button type="button" class="btn" data-copy="1">Copy the reading</button><button type="button" class="btn quiet" data-again="1">Shuffle again</button></div>
+    <div class="row"><button type="button" class="btn" data-pic="1">Share as a picture</button><button type="button" class="btn quiet" data-copy="1">Copy as text</button><button type="button" class="btn quiet" data-again="1">Shuffle again</button></div>
     <p class="ask" id="copymsg" hidden></p><textarea id="copyout" readonly hidden aria-label="The reading as text"></textarea>`;
 }
 
@@ -471,6 +472,20 @@ function copyReading(): void {
   }
 }
 
+async function sharePicture(button: HTMLElement): Promise<void> {
+  const msg = $("copymsg");
+  msg.hidden = false;
+  msg.textContent = "Painting the picture\u2026";
+  button.setAttribute("disabled", "");
+  try {
+    msg.textContent = await shareReadingImage();
+    msg.hidden = !msg.textContent;
+  } catch {
+    msg.textContent = "The picture could not be made in this browser. Copy the reading as text instead.";
+  }
+  button.removeAttribute("disabled");
+}
+
 function shuffleAgain(): void {
   reset({ ...freshReading(state), phase: "shuffle", duel: state.duel, book: state.book });
   render();
@@ -542,6 +557,7 @@ export function initReading(): void {
     const t = clickedButton(e);
     if (t?.dataset.again) shuffleAgain();
     else if (t?.dataset.copy) copyReading();
+    else if (t?.dataset.pic) void sharePicture(t);
   });
   initTilt();
   new ResizeObserver(() => {
