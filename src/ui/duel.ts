@@ -1,18 +1,19 @@
-/** The duel screen: one against the teller. The rules live in core/duel.js. */
-import { CARDS } from "../data/cards.js";
-import { DUEL_VERSION, WIN_AT, PRIZE, ELEMENTS, fighter, fallsFor, newDuel, playCard, nextTrick, playerWon } from "../core/duel.js";
-import { state } from "../state.js";
-import { $, esc, coins } from "./dom.js";
-import { register } from "./router.js";
+/** The duel screen: one against the teller. The rules live in core/duel.ts. */
+import { CARDS } from "../data/cards.ts";
+import { DUEL_VERSION, WIN_AT, PRIZE, ELEMENTS, fighter, fallsFor, newDuel, playCard, nextTrick, playerWon } from "../core/duel.ts";
+import { state } from "../state.ts";
+import { $, esc, coins, clickedButton } from "./dom.ts";
+import { register } from "./router.ts";
+import type { Duel, Fighter, FightSide } from "../types.ts";
 
-export function startDuel() {
+export function startDuel(): void {
   state.duel = newDuel();
 }
 
 /** True when a saved duel comes from this version of the rules. */
-export const duelIsCurrent = (D) => !!D && D.v === DUEL_VERSION;
+export const duelIsCurrent = (D: Duel | undefined): D is Duel => !!D && D.v === DUEL_VERSION;
 
-function tellerLine(D, done, w) {
+function tellerLine(D: Duel, done: boolean, w: number): string {
   if (D.over) {
     if (D.sy > D.sh) return "Bah! Take your coins and stop grinning. Three for the bowl.";
     if (D.sy < D.sh) return "The wagon always wins in the end, dear. Again?";
@@ -28,50 +29,59 @@ function tellerLine(D, done, w) {
   return "Neither of us. Leave the points lying there; they sweeten the next one.";
 }
 
-const powerOf = (f) => (f.base === null ? "?" : f.base);
-const elementChip = (f) => `<span class="el el-${f.el}">${ELEMENTS[f.el]}</span>`;
-const abilityLine = (f) => (f.key ? `<span class="ab"><b>${f.ability}.</b> ${f.text}</span>` : `<span class="ab plain">No ability. It fights on power and element alone.</span>`);
+const powerOf = (f: Fighter): string => (f.base === null ? "?" : String(f.base));
+const elementChip = (f: Fighter): string => `<span class="el el-${f.el}">${ELEMENTS[f.el]}</span>`;
+const abilityLine = (f: Fighter): string =>
+  f.key
+    ? `<span class="ab"><b>${f.ability}.</b> ${f.text}</span>`
+    : `<span class="ab plain">No ability. It fights on power and element alone.</span>`;
 
 /** A card's stats, as shown in the hand and under a face-up card. */
-function plate(f) {
+function plate(f: Fighter): string {
   return `<span class="nm">${f.name}</span><span class="tags">${elementChip(f)}<span class="price">falls for ${fallsFor(f)}</span></span>${abilityLine(f)}`;
 }
 
-function meter(who, score, lead) {
+function meter(who: string, score: number, lead: boolean): string {
   const pct = Math.min(100, Math.round((score / WIN_AT) * 100));
   return `<div class="meter${lead ? " lead" : ""}"><span>${who}</span><b>${score}<small> / ${WIN_AT}</small></b><i><i style="width:${pct}%"></i></i></div>`;
 }
 
 /** One side of the table after the cards are turned: the card and how its power added up. */
-function sheet(who, c, side, outcome) {
+function sheet(who: string, c: number, side: FightSide, outcome: string): string {
   const f = fighter(c);
   return `<figure class="${outcome}"><div class="pic"><img class="pc" src="${CARDS[c].img}" alt="${esc(f.name)}"><span class="pw">${side.power}</span></div>
     <figcaption><b>${who}</b><span class="nm">${f.name}</span><span class="tags">${elementChip(f)}</span>${f.key ? abilityLine(f) : ""}<ol class="build">${side.log.map((l) => `<li>${esc(l)}</li>`).join("")}<li class="sum">Fights at ${side.power}</li></ol></figcaption></figure>`;
 }
 
-function arena(D, done) {
-  if (done) {
+function arena(D: Duel): string {
+  if (D.mine !== null && D.res) {
     const w = D.res.w;
-    const mark = (side) => (w === 0 ? "" : w === side ? "won" : "lost");
-    return sheet("The teller", D.hers, D.res.b, mark(-1)) + `<span class="vs" aria-hidden="true">vs</span>` + sheet("You", D.mine, D.res.a, mark(1));
+    const mark = (side: number): string => (w === 0 ? "" : w === side ? "won" : "lost");
+    return (
+      sheet("The teller", D.hers, D.res.b, mark(-1)) +
+      `<span class="vs" aria-hidden="true">vs</span>` +
+      sheet("You", D.mine, D.res.a, mark(1))
+    );
   }
+  const f = fighter(D.hers);
   const hers = D.faceUp
-    ? `<figure><div class="pic"><img class="pc" src="${CARDS[D.hers].img}" alt="${esc(fighter(D.hers).name)}"><span class="pw">${powerOf(fighter(D.hers))}</span></div><figcaption><b>The teller</b>${plate(fighter(D.hers))}</figcaption></figure>`
+    ? `<figure><div class="pic"><img class="pc" src="${CARDS[D.hers].img}" alt="${esc(f.name)}"><span class="pw">${powerOf(f)}</span></div><figcaption><b>The teller</b>${plate(f)}</figcaption></figure>`
     : `<figure><div class="pic"><div class="pc cardback" role="img" aria-label="The teller's card, face down"></div></div><figcaption><b>The teller</b>face down</figcaption></figure>`;
   return `${hers}<span class="vs" aria-hidden="true">vs</span><figure><div class="pic"><div class="pc empty">Play a card from your hand</div></div><figcaption><b>You</b></figcaption></figure>`;
 }
 
-function verdict(D) {
-  const r = D.res;
+function verdict(D: Duel): string {
+  const r = D.res!;
   const net = [r.gain[0] - r.strip[0], r.gain[1] - r.strip[1]];
-  const pts = (n) => `${n > 0 ? "+" : ""}${n}`;
+  const pts = (n: number): string => `${n > 0 ? "+" : ""}${n}`;
   const head = r.w > 0 ? "The trick is yours." : r.w < 0 ? "The teller takes it." : "A tie.";
+  const notes = [r.rule, ...r.notes].filter((n): n is string => !!n);
   return `<b>${head}</b><span class="tally2"><span>You <b>${pts(net[0])}</b></span><span>The teller <b>${pts(net[1])}</b></span></span>
-    <ul>${[r.rule, ...r.notes].filter(Boolean).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
+    <ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
 }
 
-function chips(D, done) {
-  const out = [];
+function chips(D: Duel, done: boolean): string {
+  const out: string[] = [];
   if (D.pot) out.push(`<li><b>${D.pot}</b> on the cloth from a tie</li>`);
   if (D.buff.you) out.push(`<li>Blessing: your next card fights with <b>+${D.buff.you}</b></li>`);
   if (D.buff.her) out.push(`<li>Blessing: her ${done ? "next" : "face-down"} card fights with <b>+${D.buff.her}</b></li>`);
@@ -81,13 +91,14 @@ function chips(D, done) {
   return out.join("");
 }
 
-function drawDuel() {
+function drawDuel(): void {
   const D = state.duel;
+  if (!D) return;
   const done = D.mine !== null;
-  $("duelSay").textContent = tellerLine(D, done, done ? D.res.w : 0);
+  $("duelSay").textContent = tellerLine(D, done, D.res?.w ?? 0);
   $("duelScore").innerHTML = meter("You", D.sy, D.sy > D.sh) + meter("The teller", D.sh, D.sh > D.sy);
   $("duelChips").innerHTML = chips(D, done);
-  $("arena").innerHTML = arena(D, done);
+  $("arena").innerHTML = arena(D);
   $("arena").classList.toggle("turned", done);
 
   const why = $("duelWhy");
@@ -108,14 +119,14 @@ function drawDuel() {
       .join("") || `<p class="hint">Your hand is empty.</p>`;
 }
 
-export function initDuel() {
+export function initDuel(): void {
   register("duel", drawDuel);
   $("p-duel").addEventListener("click", (e) => {
-    const t = e.target.closest("button");
-    if (!t) return;
+    const t = clickedButton(e);
     const D = state.duel;
+    if (!t || !D) return;
     if (t.dataset.play) {
-      if (playCard(D, +t.dataset.play) && playerWon(D)) coins(PRIZE);
+      if (playCard(D, Number(t.dataset.play)) && playerWon(D)) coins(PRIZE);
     } else if (t.dataset.next) nextTrick(D);
     else if (t.dataset.newduel) startDuel();
     else return;

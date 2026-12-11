@@ -1,20 +1,31 @@
 {
   "name": "fortune-tellers-wagon",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "description": "A browser tarot game: readings with riddles, and a trick-taking duel against the teller.",
   "type": "module",
   "scripts": {
-    "start": "python3 -m http.server 4173",
-    "test": "node --test",
-    "lint": "eslint ."
+    "build": "rm -rf dist && tsc && cp -R public/. dist/",
+    "start": "npm run build && python3 -m http.server 4173 -d dist",
+    "watch": "tsc --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "node --test tests/*.test.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
     "eslint": "^10.16.0",
-    "globals": "^17.15.0"
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

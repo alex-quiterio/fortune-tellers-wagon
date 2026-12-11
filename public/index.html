@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fortune-teller's wagon tarot</title>
+    <meta
+      name="claude:search"
+      content="A tarot card game set at a fortune-teller's caravan table. It has two modes. In a reading you set an intention, choose a spread (one card, three cards, crossroads, horseshoe or Celtic Cross), shuffle and cut the deck, pick cards from a fan, then solve a riddle to turn each card and read its meaning, with numerology, astrology and symbol notes for every card. In a duel you fight the computer to 21 points: every card has a power, an element and its own ability. Uses the 78 Rider-Waite-Smith card images, with velvet, brass and candlelight styling."
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#5c1231" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <canvas id="motes" aria-hidden="true"></canvas>
+    <div class="awning" aria-hidden="true"></div>
+    <div class="wrap">
+      <header>
+        <div class="sign">
+          <h1>The Fortune-teller's Wagon</h1>
+          <p>Seventy-eight cards, one candle, and a riddle for every turn.</p>
+        </div>
+        <div class="row">
+          <div class="bowl" title="Coins you have won by answering riddles">
+            <span class="coin" aria-hidden="true"></span><span><b id="coins">0</b> in the brass bowl</span>
+          </div>
+          <button class="linkbtn" id="restart" type="button">Begin again</button>
+        </div>
+      </header>
+
+      <nav class="modes" aria-label="Game mode">
+        <button type="button" id="modeRead" aria-pressed="true">A reading</button>
+        <button type="button" id="modeDuel" aria-pressed="false">A duel with the teller</button>
+      </nav>
+
+      <ol class="steps" id="steps">
+        <li data-p="intent">Intention</li>
+        <li data-p="shuffle">Shuffle</li>
+        <li data-p="pick">Choose</li>
+        <li data-p="read">Unfold</li>
+      </ol>
+
+      <main class="table">
+        <!-- 1 intention -->
+        <section class="phase" id="p-intent">
+          <p class="teller">Sit, sit. Mind the fringe. Tell me what you carry tonight, then choose how the cards should fall.</p>
+          <div>
+            <label class="lab" for="intention">Your intention</label>
+            <textarea id="intention" maxlength="240" placeholder="Whisper a question, a wish, or one plain word…"></textarea>
+            <div class="row" style="margin-top: 8px">
+              <button type="button" class="chip">What do I need to see about my work?</button>
+              <button type="button" class="chip">What is growing between us?</button>
+              <button type="button" class="chip">What am I ready to put down?</button>
+            </div>
+          </div>
+          <div>
+            <label class="lab" for="birth">Your birth date <small>optional, for the numbers</small></label>
+            <input type="date" id="birth" min="1900-01-01" />
+            <p class="hint">It adds your life path and birth cards to the reading, and never leaves this page.</p>
+          </div>
+          <fieldset>
+            <legend>The arrangement</legend>
+            <div class="spreads" id="spreads"></div>
+          </fieldset>
+          <div class="row"><button class="btn" id="toShuffle" type="button">Bring it to the table</button></div>
+        </section>
+
+        <!-- 2 shuffle -->
+        <section class="phase" id="p-shuffle" hidden>
+          <p class="teller" id="shuffleSay">
+            The cards are asleep. Wake them with your hands, and keep your question in your mouth like a sweet.
+          </p>
+          <p class="hint" id="holding"></p>
+          <div class="felt"><div id="deck" aria-hidden="true"></div></div>
+          <div class="row" id="shuffleBtns">
+            <button class="btn quiet" type="button" data-sh="riffle">Riffle</button>
+            <button class="btn quiet" type="button" data-sh="overhand">Overhand</button>
+            <button class="btn quiet" type="button" data-sh="scatter">Scatter on the cloth</button>
+            <button class="btn quiet" type="button" data-sh="cut">Cut in three</button>
+          </div>
+          <div class="row" id="cutBtns" hidden>
+            <span class="hint">Which pile calls you? It goes on top.</span>
+            <button class="btn quiet" type="button" data-pile="0">Left</button>
+            <button class="btn quiet" type="button" data-pile="1">Middle</button>
+            <button class="btn quiet" type="button" data-pile="2">Right</button>
+          </div>
+          <p class="tally" id="tally" aria-live="polite"></p>
+          <div class="row">
+            <button class="btn" id="toPick" type="button" disabled>Fan the cards</button
+            ><span class="hint" id="pickHint">Shuffle at least once first.</span>
+          </div>
+        </section>
+
+        <!-- 3 pick -->
+        <section class="phase" id="p-pick" hidden>
+          <p class="teller" id="pickSay">Do not think. Let your hand go where it is warm.</p>
+          <ol class="slots" id="slots" aria-live="polite"></ol>
+          <div class="fan" id="fan"></div>
+          <div class="row"><button class="btn quiet" id="autoPick" type="button">Let the wagon choose the rest</button></div>
+        </section>
+
+        <!-- 4 read -->
+        <section class="phase" id="p-read" hidden>
+          <p class="teller" id="readSay">
+            Each card hides behind a riddle. Name it and a coin drops in the bowl. Or just turn it; the cards do not sulk. When all are
+            turned, I count the numbers.
+          </p>
+          <div class="reading">
+            <div class="spreadwrap" id="spreadwrap"><div id="spread"></div></div>
+            <aside class="bill" id="bill" aria-live="polite"></aside>
+          </div>
+        </section>
+
+        <!-- duel: one against the teller -->
+        <section class="phase" id="p-duel" hidden>
+          <p class="teller" id="duelSay"></p>
+          <div class="meters" id="duelScore"></div>
+          <ul class="score" id="duelChips"></ul>
+          <p class="wheel">
+            Each beats the next, for 3 more power: <span class="el el-1">Water</span> › <span class="el el-0">Fire</span> ›
+            <span class="el el-3">Earth</span> › <span class="el el-2">Air</span> › <span class="el el-1">Water</span>
+          </p>
+          <div class="arena" id="arena"></div>
+          <div class="why" id="duelWhy" aria-live="polite" hidden></div>
+          <div class="row" id="duelBtns" style="justify-content: center"></div>
+          <h3 class="sub">Your hand</h3>
+          <div class="hand" id="hand"></div>
+          <details class="rules">
+            <summary>How the duel works</summary>
+            <ul>
+              <li>
+                Every card is a fighter. The gold number is its power, the coloured tag its element, and it has a price on its head: what
+                the other side scores when it falls.
+              </li>
+              <li>
+                The teller lays a card face down and gives one true hint. You answer from your hand, both are turned, and the higher power
+                wins.
+              </li>
+              <li>
+                Wands are fire, Cups water, Swords air, Pentacles earth, and every great trump has an element too. Water beats fire, fire
+                beats earth, earth beats air, air beats water: the favoured card fights with 3 more.
+              </li>
+              <li>
+                The winner scores the price of the fallen card: 2 for a number card, 3 for a Page, Knight, Queen or King, 5 for a great
+                trump.
+              </li>
+              <li>
+                Aces, faces and all 22 trumps fight in their own way. The Ace topples the mighty, the Queen gives up little, Death strips
+                points, the Devil doubles the stake. Each card in your hand says what it does.
+              </li>
+              <li>A tie leaves 2 points on the cloth for whoever wins next.</li>
+              <li>First to 21 points wins. Beating the teller pays three coins into the bowl.</li>
+            </ul>
+          </details>
+        </section>
+      </main>
+
+      <footer>
+        Card art: the Rider–Waite–Smith deck, drawn by Pamela Colman Smith in 1909, public domain, via Wikimedia Commons. For play and
+        reflection; the cards advise, you decide.
+      </footer>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

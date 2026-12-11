@@ -1,19 +1,27 @@
 /** The reading: intention, shuffle, choose, unfold. */
-import { CARDS } from "../data/cards.js";
-import { SPREADS, CX, CY, RATIO } from "../data/spreads.js";
-import { rnd, ri } from "../core/random.js";
-import { DECK_SIZE, riffle, overhand, scatter, cutDeck } from "../core/deck.js";
-import { riddleOptions, summaryLines, readingText } from "../core/reading.js";
-import { state, reset, freshReading } from "../state.js";
-import { $, esc, calm, anim, coins } from "./dom.js";
-import { register, render, go } from "./router.js";
+import { CARDS } from "../data/cards.ts";
+import { SPREADS, CX, CY, RATIO } from "../data/spreads.ts";
+import type { Position, Spread } from "../data/spreads.ts";
+import { rnd, ri } from "../core/random.ts";
+import { DECK_SIZE, riffle, overhand, scatter, cutDeck } from "../core/deck.ts";
+import { riddleOptions, summaryLines, readingText } from "../core/reading.ts";
+import { cardLore, numberReading } from "../core/numerology.ts";
+import { state, reset, freshReading } from "../state.ts";
+import { $, esc, calm, anim, coins, clickedButton } from "./dom.ts";
+import { register, render, go } from "./router.ts";
+import type { Drawn } from "../types.ts";
 
-const spread = () => SPREADS[state.spread];
-const extent = (pos) => [Math.max(...pos.map((p) => p[0])), Math.max(...pos.map((p) => p[1]))];
+const spread = (): Spread => SPREADS[state.spread];
+const extent = (pos: Position[]): [number, number] => [Math.max(...pos.map((p) => p[0])), Math.max(...pos.map((p) => p[1]))];
+const kids = (id: string): HTMLElement[] => Array.from($(id).children) as HTMLElement[];
+const capital = (s: string): string => s[0].toUpperCase() + s.slice(1);
 
 /* ---------- 1. intention ---------- */
-function drawIntent() {
-  $("intention").value = state.intention;
+function drawIntent(): void {
+  $<HTMLTextAreaElement>("intention").value = state.intention;
+  const birth = $<HTMLInputElement>("birth");
+  birth.value = state.birth;
+  birth.max = new Date().toISOString().slice(0, 10);
   $("spreads").innerHTML = Object.entries(SPREADS)
     .map(([key, s]) => {
       const [mx, my] = extent(s.pos);
@@ -42,7 +50,7 @@ const SAYS = {
 };
 let busy = false;
 
-function drawShuffle() {
+function drawShuffle(): void {
   const deck = $("deck");
   if (!deck.children.length) {
     for (let i = 0; i < STACK; i++) {
@@ -57,29 +65,42 @@ function drawShuffle() {
   tally();
 }
 
-function tally(say) {
+function tally(say?: string): void {
   const n = state.shuffles;
   $("tally").textContent = n ? `Shuffled ${n} ${n === 1 ? "time" : "times"}.` : "";
-  $("toPick").disabled = !n;
+  $<HTMLButtonElement>("toPick").disabled = !n;
   $("pickHint").hidden = !!n;
   if (say) $("shuffleSay").textContent = say;
 }
 
-const MOVES = {
+interface Move {
+  apply: (deck: Drawn[]) => Drawn[];
+  show: (cards: HTMLElement[]) => Promise<unknown>[];
+}
+type MoveKind = "riffle" | "overhand" | "scatter";
+
+const MOVES: Record<MoveKind, Move> = {
   riffle: {
     apply: riffle,
     show: (cards) =>
       cards.map((c, i) => {
         const s = i % 2 ? 1 : -1;
         const out = `translateX(${s * 70}%) rotate(${s * 9}deg)`;
-        return anim(c, [{ transform: "none" }, { transform: out, offset: 0.35 }, { transform: out, offset: 0.35 + i * 0.025 }, { transform: "none" }], { duration: 1100 });
+        return anim(
+          c,
+          [{ transform: "none" }, { transform: out, offset: 0.35 }, { transform: out, offset: 0.35 + i * 0.025 }, { transform: "none" }],
+          { duration: 1100 },
+        );
       }),
   },
   overhand: {
     apply: overhand,
     show: (cards) =>
       cards.map((c, i) =>
-        anim(c, [{ transform: "none" }, { transform: "translateY(-105%) rotate(-4deg)" }, { transform: "none" }], { duration: 520, delay: (STACK - 1 - i) * 55 }),
+        anim(c, [{ transform: "none" }, { transform: "translateY(-105%) rotate(-4deg)" }, { transform: "none" }], {
+          duration: 520,
+          delay: (STACK - 1 - i) * 55,
+        }),
       ),
   },
   scatter: {
@@ -87,31 +108,34 @@ const MOVES = {
     show: (cards) =>
       cards.map((c) => {
         const t = `translate(${(rnd() * 260 - 130).toFixed(0)}%,${(rnd() * 70 - 35).toFixed(0)}%) rotate(${(rnd() * 360).toFixed(0)}deg)`;
-        return anim(c, [{ transform: "none" }, { transform: t, offset: 0.3 }, { transform: t, offset: 0.65 }, { transform: "none" }], { duration: 1500 });
+        return anim(c, [{ transform: "none" }, { transform: t, offset: 0.3 }, { transform: t, offset: 0.65 }, { transform: "none" }], {
+          duration: 1500,
+        });
       }),
   },
 };
+const isMove = (kind: string): kind is MoveKind => kind in MOVES;
 
-async function shuffle(kind) {
+async function shuffle(kind: MoveKind): Promise<void> {
   if (busy) return;
   busy = true;
   state.deck = MOVES[kind].apply(state.deck);
-  await Promise.all(MOVES[kind].show([...$("deck").children]));
+  await Promise.all(MOVES[kind].show(kids("deck")));
   state.shuffles++;
   busy = false;
   tally(SAYS[kind][ri(2)]);
 }
 
 /* the top cards of the stack are the last children */
-const pileOf = (i) => (i < 5 ? 2 : i < 11 ? 1 : 0);
+const pileOf = (i: number): number => (i < 5 ? 2 : i < 11 ? 1 : 0);
 
-function startCut() {
+function startCut(): void {
   if (busy) return;
   busy = true;
-  [...$("deck").children].forEach((c, i) => {
+  kids("deck").forEach((c, i) => {
     c.style.transition = calm ? "none" : "transform .5s";
     c.style.transform = `translateX(${(pileOf(i) - 1) * 112}%)`;
-    c.dataset.pile = pileOf(i);
+    c.dataset.pile = String(pileOf(i));
   });
   $("deck").classList.add("cutting");
   $("shuffleBtns").hidden = true;
@@ -119,9 +143,9 @@ function startCut() {
   $("shuffleSay").textContent = "Three piles. One of them is warmer than the others.";
 }
 
-function endCut(pile) {
+function endCut(pile: number): void {
   state.deck = cutDeck(state.deck, pile);
-  [...$("deck").children].forEach((c) => {
+  kids("deck").forEach((c) => {
     c.style.transform = "none";
   });
   $("deck").classList.remove("cutting");
@@ -133,7 +157,7 @@ function endCut(pile) {
 }
 
 /* ---------- 3. choose ---------- */
-function drawPick() {
+function drawPick(): void {
   const pos = spread().pos;
   const n = pos.length;
   const k = state.picks.length;
@@ -153,25 +177,25 @@ function drawPick() {
   $("autoPick").hidden = k >= n;
 }
 
-function pick(i) {
+function pick(i: number): void {
   const n = spread().pos.length;
   if (state.picks.length >= n || state.taken.includes(i)) return;
   state.taken.push(i);
   state.picks.push(state.deck[i]);
   drawPick();
   if (state.picks.length >= n) {
-    state.flipped = Array(n).fill(false);
-    state.guess = Array(n).fill(null);
+    state.flipped = Array<boolean>(n).fill(false);
+    state.guess = Array<boolean | null>(n).fill(null);
     state.opts = [];
     state.sel = 0;
     setTimeout(() => go("read"), calm ? 0 : 650);
   }
 }
 
-function pickTheRest() {
+function pickTheRest(): void {
   const n = spread().pos.length;
   while (state.picks.length < n) {
-    let i;
+    let i: number;
     do {
       i = ri(DECK_SIZE);
     } while (state.taken.includes(i));
@@ -180,13 +204,13 @@ function pickTheRest() {
 }
 
 /* ---------- 4. unfold ---------- */
-const faceImg = (pick) => `<img src="${CARDS[pick.c].img}" alt="" class="${pick.r ? "rev" : ""}">`;
-const slotLabel = (i, turned) => {
-  const pick = state.picks[i];
-  return `${i + 1}. ${spread().pos[i][2]}: ${turned ? CARDS[pick.c].name + (pick.r ? ", reversed" : "") : "face down"}`;
+const faceImg = (drawn: Drawn): string => `<img src="${CARDS[drawn.c].img}" alt="" class="${drawn.r ? "rev" : ""}">`;
+const slotLabel = (i: number, turned: boolean): string => {
+  const drawn = state.picks[i];
+  return `${i + 1}. ${spread().pos[i][2]}: ${turned ? CARDS[drawn.c].name + (drawn.r ? ", reversed" : "") : "face down"}`;
 };
 
-function layout() {
+function layout(): void {
   const pos = spread().pos;
   const el = $("spread");
   const avail = $("spreadwrap").clientWidth || 320;
@@ -194,7 +218,7 @@ function layout() {
   const cw = Math.max(40, Math.min(pos.length === 1 ? 190 : 136, (avail - 16) / (mx * CX + 1)));
   el.style.width = (mx * CX + 1) * cw + "px";
   el.style.height = (my * CY + RATIO) * cw + "px";
-  [...el.children].forEach((slot, i) => {
+  kids("spread").forEach((slot, i) => {
     const p = pos[i];
     slot.style.left = p[0] * CX * cw + "px";
     slot.style.top = p[1] * CY * cw + "px";
@@ -203,7 +227,7 @@ function layout() {
   });
 }
 
-function drawRead() {
+function drawRead(): void {
   $("spread").innerHTML = spread()
     .pos.map((p, i) => {
       const turned = state.flipped[i];
@@ -216,81 +240,102 @@ function drawRead() {
   drawBill();
 }
 
+/** Number, stars, symbols and a question for the turned card. */
+function deeper(drawn: Drawn): string {
+  const lore = cardLore(drawn.c);
+  const row = (label: string, text: string | null): string => (text ? `<div><dt>${label}</dt><dd>${text}</dd></div>` : "");
+  return `<details class="deep" open><summary>Deeper into the card</summary>
+    <dl>${row("Number", lore.number)}${row("Stars", capital(lore.stars))}${row("In the light", lore.light && capital(lore.light))}${row("In shadow", lore.shadow && capital(lore.shadow))}</dl>
+    <p>${lore.deep}</p>
+    ${lore.picture ? `<p><b>In the picture.</b> ${lore.picture}</p>` : ""}
+    ${drawn.r ? `<p class="ask">Reversed, a card's force turns inward, runs late or is overdone. Read its shadow side first.</p>` : ""}
+    <p class="askq">${lore.ask}</p></details>`;
+}
+
 /** The cream handbill beside the spread: riddle or meaning for the selected place. */
-function drawBill() {
+function drawBill(): void {
   const pos = spread().pos;
   const i = state.sel;
   const p = pos[i];
-  const pick = state.picks[i];
-  const card = CARDS[pick.c];
+  const drawn = state.picks[i];
+  const card = CARDS[drawn.c];
   const left = state.flipped.filter((x) => !x).length;
   let h = "";
   if (pos.length > 1) {
     h += `<ul class="places">${pos
-      .map((q, j) => `<li><button type="button" data-go="${j}" class="${state.flipped[j] ? "turned" : ""}" ${j === i ? 'aria-current="true"' : ""}>${j + 1}. ${q[2]}</button></li>`)
+      .map(
+        (q, j) =>
+          `<li><button type="button" data-go="${j}" class="${state.flipped[j] ? "turned" : ""}" ${j === i ? 'aria-current="true"' : ""}>${j + 1}. ${q[2]}</button></li>`,
+      )
       .join("")}</ul>`;
   }
   h += `<p class="where">${i + 1}. ${p[2]}</p><p class="ask">This place shows ${p[3]}.</p>`;
   if (!state.flipped[i]) {
-    if (!state.opts[i]) state.opts[i] = riddleOptions(pick.c);
-    h += `<p class="riddle">${card.riddle} Which card am I?</p><div class="opts">${state.opts[i]
+    const options = (state.opts[i] ??= riddleOptions(drawn.c));
+    h += `<p class="riddle">${card.riddle} Which card am I?</p><div class="opts">${options
       .map((o) => `<button type="button" data-guess="${o}">${CARDS[o].name}</button>`)
       .join("")}</div>
       <button type="button" class="linkbtn" data-guess="-1">No riddles. Just turn it over.</button>`;
   } else {
     if (state.guess[i] === true) h += `<p class="verdict">You named it. A coin rings in the bowl.</p>`;
     else if (state.guess[i] === false) h += `<p class="verdict">Not that one. The card forgives you.</p>`;
-    h += `<div class="shown"><img src="${card.img}" alt="${esc(card.name)}${pick.r ? ", upside down" : ""}" class="${pick.r ? "rev" : ""}"><div>
-      <h3>${card.name}${pick.r ? " <small>reversed</small>" : ""}</h3><p>${pick.r ? card.rev : card.up}</p></div></div>`;
+    h += `<div class="shown"><img src="${card.img}" alt="${esc(card.name)}${drawn.r ? ", upside down" : ""}" class="${drawn.r ? "rev" : ""}"><div>
+      <h3>${card.name}${drawn.r ? " <small>reversed</small>" : ""}</h3><p>${drawn.r ? card.rev : card.up}</p></div></div>`;
+    h += deeper(drawn);
     if (left) h += `<button type="button" class="btn" data-next="1">Next card</button>`;
   }
   if (!left) h += closing();
   $("bill").innerHTML = h;
 }
 
-function closing() {
+function closing(): string {
   const n = state.picks.length;
   const won = state.guess.filter((x) => x === true).length;
+  const numbers = numberReading(state.picks, state.intention, state.birth);
+  const quint = CARDS[numbers.quint.trump];
+  const paragraphs = (lines: string[]): string => lines.map((line) => `<p>${esc(line)}</p>`).join("");
   return `<div class="closing"><h3>The teller's last word</h3>
     <p class="ask">${state.intention ? `You asked: “${esc(state.intention)}”` : "You came with an open question."}</p>
-    ${summaryLines(state.spread, state.picks)
-      .map((line) => `<p>${esc(line)}</p>`)
-      .join("")}
+    ${paragraphs(summaryLines(state.spread, state.picks))}
+    <h3>The numbers</h3>
+    <div class="quint"><img src="${quint.img}" alt="${esc(quint.name)}"><div>${paragraphs(numbers.lines)}</div></div>
+    ${state.birth ? "" : `<p class="ask">Give your birth date on the first screen and the numbers will include your life path and birth cards.</p>`}
     <p class="ask">Riddles answered: ${won} of ${n}.</p>
     <div class="row"><button type="button" class="btn" data-copy="1">Copy the reading</button><button type="button" class="btn quiet" style="color:var(--ink);border-color:var(--velvet)" data-again="1">Shuffle again</button></div>
     <p class="ask" id="copymsg" hidden></p><textarea id="copyout" readonly hidden aria-label="The reading as text"></textarea></div>`;
 }
 
 /** Turn the card in place i. guess is the card index the player named, or -1 for no guess. */
-function turn(i, guess) {
+function turn(i: number, guess: number): void {
   if (state.flipped[i]) return;
-  const pick = state.picks[i];
+  const drawn = state.picks[i];
   if (guess >= 0) {
-    state.guess[i] = guess === pick.c;
+    state.guess[i] = guess === drawn.c;
     if (state.guess[i]) coins(1);
   }
   state.flipped[i] = true;
   state.sel = i;
-  const slot = $("spread").children[i];
-  slot.querySelector(".front").innerHTML = faceImg(pick);
+  const slot = kids("spread")[i];
+  slot.querySelector(".front")!.innerHTML = faceImg(drawn);
   slot.classList.add("flipped");
   slot.setAttribute("aria-label", slotLabel(i, true));
   drawBill();
 }
 
-function select(i) {
+function select(i: number): void {
   state.sel = i;
-  [...$("spread").children].forEach((slot, j) => slot.classList.toggle("sel", j === i));
+  kids("spread").forEach((slot, j) => slot.classList.toggle("sel", j === i));
   drawBill();
 }
 
-function copyReading() {
-  const text = readingText(state.spread, state.picks, state.intention);
+function copyReading(): void {
+  const numbers = numberReading(state.picks, state.intention, state.birth);
+  const text = [readingText(state.spread, state.picks, state.intention), "", "The numbers", ...numbers.lines].join("\n");
   const msg = $("copymsg");
   msg.hidden = false;
-  const fail = () => {
+  const fail = (): void => {
     msg.textContent = "Copying is blocked here. Select the text below instead.";
-    const out = $("copyout");
+    const out = $<HTMLTextAreaElement>("copyout");
     out.hidden = false;
     out.value = text;
     out.select();
@@ -304,61 +349,67 @@ function copyReading() {
   }
 }
 
-function shuffleAgain() {
-  reset({ ...freshReading({ intention: state.intention, spread: state.spread }), phase: "shuffle", duel: state.duel });
+function shuffleAgain(): void {
+  reset({ ...freshReading(state), phase: "shuffle", duel: state.duel });
   render();
 }
 
 /* ---------- wiring ---------- */
-export function initReading() {
+export function initReading(): void {
   register("intent", drawIntent);
   register("shuffle", drawShuffle);
   register("pick", drawPick);
   register("read", drawRead);
 
-  $("intention").addEventListener("input", (e) => {
-    state.intention = e.target.value.trim();
+  $<HTMLTextAreaElement>("intention").addEventListener("input", (e) => {
+    state.intention = (e.target as HTMLTextAreaElement).value.trim();
   });
-  document.querySelectorAll(".chip").forEach((b) =>
+  $<HTMLInputElement>("birth").addEventListener("change", (e) => {
+    state.birth = (e.target as HTMLInputElement).value;
+  });
+  document.querySelectorAll<HTMLElement>(".chip").forEach((b) =>
     b.addEventListener("click", () => {
-      $("intention").value = state.intention = b.textContent;
+      $<HTMLTextAreaElement>("intention").value = state.intention = b.textContent ?? "";
     }),
   );
   $("spreads").addEventListener("change", (e) => {
-    state.spread = e.target.value;
+    state.spread = (e.target as HTMLInputElement).value;
   });
   $("toShuffle").addEventListener("click", () => go("shuffle"));
 
   $("shuffleBtns").addEventListener("click", (e) => {
-    const kind = e.target.dataset.sh;
+    const kind = clickedButton(e)?.dataset.sh;
     if (!kind) return;
     if (kind === "cut") startCut();
-    else shuffle(kind);
+    else if (isMove(kind)) void shuffle(kind);
   });
   $("cutBtns").addEventListener("click", (e) => {
-    if (e.target.dataset.pile) endCut(+e.target.dataset.pile);
+    const pile = clickedButton(e)?.dataset.pile;
+    if (pile) endCut(Number(pile));
   });
   $("deck").addEventListener("click", (e) => {
-    if ($("deck").classList.contains("cutting") && e.target.dataset.pile) endCut(+e.target.dataset.pile);
+    const pile = (e.target as HTMLElement).dataset.pile;
+    if ($("deck").classList.contains("cutting") && pile) endCut(Number(pile));
   });
   $("toPick").addEventListener("click", () => {
     if (!busy) go("pick");
   });
 
   $("fan").addEventListener("click", (e) => {
-    if (e.target.dataset.i) pick(+e.target.dataset.i);
+    const i = clickedButton(e)?.dataset.i;
+    if (i) pick(Number(i));
   });
   $("autoPick").addEventListener("click", pickTheRest);
 
   $("spread").addEventListener("click", (e) => {
-    const slot = e.target.closest(".slot");
-    if (slot) select(+slot.dataset.s);
+    const slot = (e.target as HTMLElement).closest<HTMLElement>(".slot");
+    if (slot) select(Number(slot.dataset.s));
   });
   $("bill").addEventListener("click", (e) => {
-    const t = e.target.closest("button");
+    const t = clickedButton(e);
     if (!t) return;
-    if (t.dataset.go) select(+t.dataset.go);
-    else if (t.dataset.guess) turn(state.sel, +t.dataset.guess);
+    if (t.dataset.go) select(Number(t.dataset.go));
+    else if (t.dataset.guess) turn(state.sel, Number(t.dataset.guess));
     else if (t.dataset.next) {
       const j = state.flipped.findIndex((x) => !x);
       if (j >= 0) select(j);

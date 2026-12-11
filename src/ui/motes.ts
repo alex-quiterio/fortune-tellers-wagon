@@ -1,14 +1,16 @@
 /** Candle dust drifting up behind the page. Skipped under reduced motion. */
-import { $, calm } from "./dom.js";
+import { $, calm } from "./dom.ts";
 
 const COUNT = 42;
 
-export function initMotes() {
+export function initMotes(): void {
   if (calm) return;
-  const canvas = $("motes");
+  const canvas = $<HTMLCanvasElement>("motes");
   const ctx = canvas.getContext("2d");
-  let W, H;
-  const fit = () => {
+  if (!ctx) return;
+  let W = 0;
+  let H = 0;
+  const fit = (): void => {
     W = canvas.width = innerWidth;
     H = canvas.height = innerHeight;
   };
@@ -21,7 +23,7 @@ export function initMotes() {
     speed: 0.00015 + Math.random() * 0.0004,
     phase: Math.random() * 6.28,
   }));
-  (function tick(t) {
+  (function tick(t: number): void {
     ctx.clearRect(0, 0, W, H);
     for (const m of motes) {
       m.y -= m.speed;

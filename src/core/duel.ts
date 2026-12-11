@@ -9,8 +9,10 @@
  * faceUp, mine, res, ... }: hands and deck hold card indexes, sy/sh are the
  * scores, pot is what a tie left on the table.
  */
-import { CARDS, isMajor, rankOf } from "../data/cards.js";
-import { rnd, ri, mix } from "./random.js";
+import { CARDS, isMajor, rankOf } from "../data/cards.ts";
+import type { Card } from "../data/cards.ts";
+import { rnd, ri, mix } from "./random.ts";
+import type { Duel, Fighter, FightContext, Resolution } from "../types.ts";
 
 export const DUEL_VERSION = 2;
 export const HAND_SIZE = 5;
@@ -18,19 +20,25 @@ export const WIN_AT = 21;
 export const PRIZE = 3;
 export const ELEMENT_BONUS = 3;
 export const TIE_POT = 2;
-const PRICE = { number: 2, court: 3, trump: 5 };
+const PRICE: Record<Fighter["kind"], number> = { number: 2, court: 3, trump: 5 };
 
 /** Element index doubles as suit index: 0 wands/fire, 1 cups/water, 2 swords/air, 3 pentacles/earth. */
 export const ELEMENTS = ["Fire", "Water", "Air", "Earth"];
 /** Element -> the element it beats. */
-export const BEATS = { 1: 0, 0: 3, 3: 2, 2: 1 };
+export const BEATS: Record<number, number> = { 1: 0, 0: 3, 3: 2, 2: 1 };
 const WHY_ELEMENT = ["Fire scorches earth", "Water quenches fire", "Wind whips the water", "Earth swallows the wind"];
 
 /** The great trumps, in order: [base power, element, ability key, ability name, what it does]. */
-const TRUMPS = [
+const TRUMPS: [base: number | null, element: number, key: string, ability: string, text: string][] = [
   [0, 2, "fool", "Wild leap", "Beats every great trump. Loses to every suit card."],
   [11, 2, "sleight", "Sleight", "Against a suit card he wears its power, plus 1."],
-  [10, 1, "sight", "Second sight", "Win or lose: played by you, the teller's next card lies face up. Played by her, her next card comes with no hint."],
+  [
+    10,
+    1,
+    "sight",
+    "Second sight",
+    "Win or lose: played by you, the teller's next card lies face up. Played by her, her next card comes with no hint.",
+  ],
   [12, 3, "harvest", "Harvest", "A win scores 2 more."],
   [14, 0, "fortress", "Fortress", "If he falls, the winner scores only 2."],
   [11, 3, "blessing", "Blessing", "Win or lose, the next card from the same hand fights with 3 more."],
@@ -52,7 +60,7 @@ const TRUMPS = [
   [14, 3, "whole", "Wholeness", "3 more against every suit card, and no element bonus can be used against her."],
 ];
 /** Abilities of suit cards, by rank. */
-const RANK_ABILITY = {
+const RANK_ABILITY: Record<number, [string, string, string]> = {
   1: ["giant", "Giant-killer", "Beats any card with a base power of 13 or more."],
   11: ["slip", "Slip away", "Falls for nothing."],
   12: ["charge", "Charge", "A win scores 1 more."],
@@ -61,27 +69,28 @@ const RANK_ABILITY = {
 };
 const WHEEL_AVERAGE = 11;
 
-function makeFighter(card, c) {
+function makeFighter(card: Card, c: number): Fighter {
   if (isMajor(c)) {
     const [base, el, key, ability, text] = TRUMPS[c];
     return { c, name: card.name, kind: "trump", rank: null, base, el, price: PRICE.trump, key, ability, text };
   }
   const rank = rankOf(c);
-  const [key, ability, text] = RANK_ABILITY[rank] || [null, null, null];
-  const kind = rank > 10 ? "court" : "number";
+  const [key, ability, text]: [string | null, string | null, string | null] = RANK_ABILITY[rank] ?? [null, null, null];
+  const kind: Fighter["kind"] = rank > 10 ? "court" : "number";
   return { c, name: card.name, kind, rank, base: rank, el: card.suit, price: PRICE[kind], key, ability, text };
 }
 const FIGHTERS = CARDS.map(makeFighter);
 
 /** The fighter for card index c. base is null for the Wheel, whose power is rolled. */
-export const fighter = (c) => FIGHTERS[c];
+export const fighter = (c: number): Fighter => FIGHTERS[c];
 
 /** What the winner scores when this card falls, before the winner's own bonuses. */
-export function fallsFor(f) {
-  return { slip: 0, grace: 1, fortress: 2, surrender: 0, bargain: f.price * 2 }[f.key] ?? f.price;
+export function fallsFor(f: Fighter): number {
+  const special: Record<string, number> = { slip: 0, grace: 1, fortress: 2, surrender: 0, bargain: f.price * 2 };
+  return f.key !== null && f.key in special ? special[f.key] : f.price;
 }
 
-const rollWheel = () => 6 + ri(11);
+const rollWheel = (): number => 6 + ri(11);
 
 /**
  * Fight card a against card b.
@@ -89,19 +98,19 @@ const rollWheel = () => 6 + ri(11);
  * Returns { w, a: { power, log }, b: { power, log }, rule, gain: [a, b], strip: [a, b], notes, after }.
  * w is 1 when a wins, -1 when b wins, 0 for a tie. strip is points a side loses.
  */
-export function resolve(a, b, ctx = {}, roll = rollWheel) {
+export function resolve(a: number, b: number, ctx: FightContext = {}, roll: () => number = rollWheel): Resolution {
   const { sa = 0, sb = 0, buffA = 0, buffB = 0, pot = 0 } = ctx;
   const F = [fighter(a), fighter(b)];
   const scales = F[0].key === "scales" || F[1].key === "scales";
   /* a card facing Blind scales fights without its ability */
   const key = [F[1].key === "scales" ? null : F[0].key, F[0].key === "scales" ? null : F[1].key];
-  const log = [[], []];
-  const notes = [];
+  const log: string[][] = [[], []];
+  const notes: string[] = [];
 
   /* 1. base power */
   const base = [0, 1].map((i) => {
     const f = F[i];
-    let v = f.base;
+    let v = f.base ?? WHEEL_AVERAGE;
     if (f.key === "spin") {
       v = key[i] ? roll() : WHEEL_AVERAGE;
       log[i].push(key[i] ? `Spin: the Wheel lands on ${v}` : `The Wheel is held still at ${v}`);
@@ -109,7 +118,7 @@ export function resolve(a, b, ctx = {}, roll = rollWheel) {
       log[i].push(`Base power ${v}`);
     }
     if (key[1 - i] === "moonlight" && f.kind === "number") {
-      v = 11 - f.rank;
+      v = 11 - (f.rank ?? 0);
       log[i].push(`Moonlight turns it upside down: it counts ${v}`);
     }
     return v;
@@ -124,7 +133,7 @@ export function resolve(a, b, ctx = {}, roll = rollWheel) {
     const k = key[i];
     const kr = key[1 - i];
     let p = base[i];
-    const add = (n, why) => {
+    const add = (n: number, why: string) => {
       p += n;
       log[i].push(`${why}: +${n}`);
     };
@@ -142,8 +151,8 @@ export function resolve(a, b, ctx = {}, roll = rollWheel) {
   });
 
   /* 3. who wins */
-  let w;
-  let rule = null;
+  let w: number;
+  let rule: string | null = null;
   const fool = key.indexOf("fool");
   const giant = [0, 1].map((i) => key[i] === "giant" && base[1 - i] >= 13);
   if (fool >= 0) {
@@ -175,7 +184,7 @@ export function resolve(a, b, ctx = {}, roll = rollWheel) {
     const L = F[li];
     let pts = L.price;
     notes.push(`${L.name} falls for ${pts}.`);
-    const set = (n, why) => {
+    const set = (n: number, why: string) => {
       pts = n;
       notes.push(why);
     };
@@ -190,7 +199,7 @@ export function resolve(a, b, ctx = {}, roll = rollWheel) {
       pts *= 2;
       notes.push("Bargain: the Devil doubles the stake.");
     }
-    const more = (n, why) => {
+    const more = (n: number, why: string) => {
       pts += n;
       notes.push(`${why}: ${n} more.`);
     };
@@ -228,15 +237,23 @@ export function resolve(a, b, ctx = {}, roll = rollWheel) {
 }
 
 /** One true hint about a face-down card: its element, its strength, or what sort of card it is. */
-export function hintFor(c) {
+export function hintFor(c: number): string {
   const f = fighter(c);
+  const base = f.base ?? WHEEL_AVERAGE;
   const pick = ri(f.base === null ? 2 : 3);
-  if (pick === 0) return ["It burns: a card of fire.", "It is wet: a card of water.", "It whistles: a card of air.", "It is heavy: a card of earth."][f.el];
+  if (pick === 0)
+    return ["It burns: a card of fire.", "It is wet: a card of water.", "It whistles: a card of air.", "It is heavy: a card of earth."][
+      f.el
+    ];
   if (pick === 1) {
-    return { number: "It is a plain number card, Ace to Ten.", court: "A face looks out of it: Page, Knight, Queen or King.", trump: "It is one of the great trumps." }[f.kind];
+    return {
+      number: "It is a plain number card, Ace to Ten.",
+      court: "A face looks out of it: Page, Knight, Queen or King.",
+      trump: "It is one of the great trumps.",
+    }[f.kind];
   }
-  if (f.base <= 6) return "It is weak: base power 6 or under.";
-  if (f.base <= 11) return "It is middling: base power 7 to 11.";
+  if (base <= 6) return "It is weak: base power 6 or under.";
+  if (base <= 11) return "It is middling: base power 7 to 11.";
   return "It is strong: base power 12 or more.";
 }
 
@@ -245,7 +262,7 @@ export function hintFor(c) {
  * she cannot see, with a little noise so she is not a machine. She commits
  * before you choose.
  */
-export function tellerChoose(D, noise = 2.5) {
+export function tellerChoose(D: Duel, noise = 2.5): number {
   let best = D.her[0];
   let bestValue = -Infinity;
   for (const h of D.her) {
@@ -267,7 +284,7 @@ export function tellerChoose(D, noise = 2.5) {
 }
 
 /** The teller lays a card face down. */
-export function tellerPlays(D) {
+export function tellerPlays(D: Duel): void {
   const c = tellerChoose(D);
   D.her.splice(D.her.indexOf(c), 1);
   D.hers = c;
@@ -279,9 +296,9 @@ export function tellerPlays(D) {
   D.res = null;
 }
 
-export function newDuel() {
+export function newDuel(): Duel {
   const deck = mix(CARDS.map((_, i) => i));
-  const D = {
+  const D: Duel = {
     v: DUEL_VERSION,
     deck,
     you: deck.splice(0, HAND_SIZE),
@@ -293,13 +310,20 @@ export function newDuel() {
     over: false,
     buff: { you: 0, her: 0 },
     draw: { you: 0, her: 0 },
+    hers: -1,
+    hint: null,
+    faceUp: false,
+    sightNext: false,
+    noHintNext: false,
+    mine: null,
+    res: null,
   };
   tellerPlays(D);
   return D;
 }
 
 /** Answer the teller's card with card c from your hand. Returns false if the move is not allowed. */
-export function playCard(D, c) {
+export function playCard(D: Duel, c: number): boolean {
   if (D.over || D.mine !== null || !D.you.includes(c)) return false;
   D.you.splice(D.you.indexOf(c), 1);
   D.mine = c;
@@ -318,10 +342,10 @@ export function playCard(D, c) {
 }
 
 /** Both draw and the teller lays her next card. */
-export function nextTrick(D) {
+export function nextTrick(D: Duel): boolean {
   if (D.over || D.mine === null) return false;
-  for (let i = 0; i < 1 + D.draw.you && D.deck.length; i++) D.you.push(D.deck.shift());
-  for (let i = 0; i < 1 + D.draw.her && D.deck.length; i++) D.her.push(D.deck.shift());
+  for (let i = 0; i < 1 + D.draw.you && D.deck.length; i++) D.you.push(D.deck.shift()!);
+  for (let i = 0; i < 1 + D.draw.her && D.deck.length; i++) D.her.push(D.deck.shift()!);
   if (!D.her.length) {
     D.over = true;
     return false;
@@ -331,4 +355,4 @@ export function nextTrick(D) {
   return true;
 }
 
-export const playerWon = (D) => D.over && D.sy > D.sh;
+export const playerWon = (D: Duel): boolean => D.over && D.sy > D.sh;

@@ -3,18 +3,44 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { CARDS, rankOf, isMajor } from "../js/data/cards.js";
-import { SPREADS } from "../js/data/spreads.js";
-import { DECK_SIZE, newDeck, riffle, overhand, scatter, cutDeck } from "../js/core/deck.js";
-import { BEATS, HAND_SIZE, WIN_AT, fighter, fallsFor, resolve, hintFor, tellerChoose, newDuel, playCard, nextTrick } from "../js/core/duel.js";
-import { riddleOptions, summaryLines, readingText } from "../js/core/reading.js";
+import { CARDS, rankOf, isMajor } from "../src/data/cards.ts";
+import { SPREADS } from "../src/data/spreads.ts";
+import { DECK_SIZE, newDeck, riffle, overhand, scatter, cutDeck } from "../src/core/deck.ts";
+import {
+  BEATS,
+  HAND_SIZE,
+  WIN_AT,
+  fighter,
+  fallsFor,
+  resolve,
+  hintFor,
+  tellerChoose,
+  newDuel,
+  playCard,
+  nextTrick,
+} from "../src/core/duel.ts";
+import type { Drawn, FightContext } from "../src/types.ts";
+import {
+  root,
+  toTrump,
+  reductionSteps,
+  cardNumber,
+  quintessence,
+  repeats,
+  wordNumber,
+  lifePath,
+  birthCards,
+  numberReading,
+  cardLore,
+} from "../src/core/numerology.ts";
+import { riddleOptions, summaryLines, readingText } from "../src/core/reading.ts";
 
-const byName = (name) => {
+const byName = (name: string): number => {
   const i = CARDS.findIndex((c) => c.name === name);
   assert.notEqual(i, -1, `no card called ${name}`);
   return i;
 };
-const sameCards = (deck) => deck.map((x) => x.c).sort((a, b) => a - b);
+const sameCards = (deck: Drawn[]) => deck.map((x) => x.c).sort((a, b) => a - b);
 const ALL = Array.from({ length: DECK_SIZE }, (_, i) => i);
 
 test("the deck has 78 distinct cards, each with words and a picture on disk", () => {
@@ -22,7 +48,7 @@ test("the deck has 78 distinct cards, each with words and a picture on disk", ()
   assert.equal(new Set(CARDS.map((c) => c.name)).size, DECK_SIZE);
   for (const c of CARDS) {
     assert.ok(c.riddle && c.up && c.rev, c.name);
-    assert.ok(existsSync(fileURLToPath(new URL("../" + c.img, import.meta.url))), c.img);
+    assert.ok(existsSync(fileURLToPath(new URL("../public/" + c.img, import.meta.url))), c.img);
   }
   assert.equal(rankOf(byName("Ace of Wands")), 1);
   assert.equal(rankOf(byName("King of Pentacles")), 14);
@@ -32,7 +58,14 @@ test("the deck has 78 distinct cards, each with words and a picture on disk", ()
 test("every shuffle keeps all 78 cards and leaves its input alone", () => {
   const deck = newDeck();
   const before = JSON.stringify(deck);
-  for (const move of [riffle, overhand, scatter, (d) => cutDeck(d, 0), (d) => cutDeck(d, 1), (d) => cutDeck(d, 2)]) {
+  for (const move of [
+    riffle,
+    overhand,
+    scatter,
+    (d: Drawn[]) => cutDeck(d, 0),
+    (d: Drawn[]) => cutDeck(d, 1),
+    (d: Drawn[]) => cutDeck(d, 2),
+  ]) {
     const out = move(deck);
     assert.deepEqual(sameCards(out), ALL);
     assert.equal(JSON.stringify(deck), before);
@@ -61,7 +94,7 @@ test("spreads: place names are set and only the crossing card shares a spot", ()
   assert.equal(SPREADS.celtic.pos.length, 10);
 });
 
-const fight = (a, b, ctx, roll) => resolve(byName(a), byName(b), ctx, roll);
+const fight = (a: string, b: string, ctx?: FightContext, roll?: () => number) => resolve(byName(a), byName(b), ctx, roll);
 
 test("duel: every card is a well-formed fighter", () => {
   const keys = new Set();
@@ -82,7 +115,7 @@ test("duel: every card is a well-formed fighter", () => {
 
 test("duel: the element wheel is a single cycle through all four", () => {
   let el = 0;
-  const seen = [];
+  const seen: number[] = [];
   for (let i = 0; i < 4; i++) {
     seen.push(el);
     el = BEATS[el];
@@ -134,7 +167,13 @@ test("duel: the great trumps fight their own way", () => {
   assert.equal(fight("Wheel of Fortune", "Ten of Cups", {}, () => 16).a.power, 16);
   assert.deepEqual(fight("The Sun", "The Hanged Man").gain, [1, 3]); // Surrender, then Radiance
   const reap = fight("Death", "Two of Wands");
-  assert.deepEqual([reap.gain, reap.strip], [[2, 0], [0, 2]]);
+  assert.deepEqual(
+    [reap.gain, reap.strip],
+    [
+      [2, 0],
+      [0, 2],
+    ],
+  );
   assert.equal(fight("Temperance", "Queen of Cups").b.power, 13); // Measure: no water bonus against her
   assert.deepEqual(fight("The Devil", "The Empress").gain, [10, 0]); // Bargain
   assert.deepEqual(fight("The Sun", "The Devil").gain, [11, 0]);
@@ -175,6 +214,7 @@ test("duel: the teller's hint is always true", () => {
   const element = ["fire", "water", "air", "earth"];
   for (const c of ALL) {
     const f = fighter(c);
+    const base = f.base ?? 11;
     for (let k = 0; k < 30; k++) {
       const hint = hintFor(c);
       const el = element.findIndex((e) => hint.includes("of " + e));
@@ -182,9 +222,9 @@ test("duel: the teller's hint is always true", () => {
       else if (hint.includes("number card")) assert.equal(f.kind, "number");
       else if (hint.includes("face looks")) assert.equal(f.kind, "court");
       else if (hint.includes("great trumps")) assert.equal(f.kind, "trump");
-      else if (hint.includes("6 or under")) assert.ok(f.base <= 6);
-      else if (hint.includes("7 to 11")) assert.ok(f.base >= 7 && f.base <= 11);
-      else if (hint.includes("12 or more")) assert.ok(f.base >= 12);
+      else if (hint.includes("6 or under")) assert.ok(base <= 6);
+      else if (hint.includes("7 to 11")) assert.ok(base >= 7 && base <= 11);
+      else if (hint.includes("12 or more")) assert.ok(base >= 12);
       else assert.fail(hint);
     }
   }
@@ -230,12 +270,84 @@ test("riddle options hold the right card and three different choices", () => {
 });
 
 test("the closing names the last card, and the copied text lists every place", () => {
-  const picks = [{ c: byName("The Sun"), r: false }, { c: byName("Death"), r: false }, { c: byName("The Star"), r: true }];
+  const picks = [
+    { c: byName("The Sun"), r: false },
+    { c: byName("Death"), r: false },
+    { c: byName("The Star"), r: true },
+  ];
   const lines = summaryLines("road", picks);
   assert.match(lines[0], /3 of your 3 cards/);
-  assert.match(lines.at(-1), /The Star reversed.*Ahead/);
+  assert.match(lines[lines.length - 1], /The Star reversed.*Ahead/);
   const text = readingText("road", picks, "");
   assert.match(text, /an open question/);
   assert.equal(text.split("\n").filter((l) => /^\d\. /.test(l)).length, 3);
   assert.match(summaryLines("candle", [picks[0]])[0], /^Carry The Sun/);
+});
+
+test("numbers reduce by adding their digits; 22 is the Fool", () => {
+  assert.equal(root(19), 1);
+  assert.equal(root(7), 7);
+  assert.equal(toTrump(21), 21);
+  assert.equal(toTrump(22), 0);
+  assert.equal(toTrump(58), 13);
+  assert.equal(reductionSteps(19), "1 + 9 = 10, 1 + 0 = 1");
+  assert.equal(reductionSteps(4), "");
+});
+
+test("cards count their number, and the faces count nothing", () => {
+  assert.equal(cardNumber(byName("The Tower")), 16);
+  assert.equal(cardNumber(byName("Ten of Cups")), 10);
+  assert.equal(cardNumber(byName("Queen of Cups")), null);
+  const picks = [byName("The Tower"), byName("Ten of Cups"), byName("Queen of Cups")].map((c) => ({ c, r: false }));
+  assert.deepEqual(quintessence(picks), { total: 26, trump: 8, root: 8 });
+});
+
+test("repeated ranks are found, most frequent first", () => {
+  const picks = ["Five of Cups", "Five of Wands", "King of Cups", "Five of Swords", "King of Wands", "The Sun"].map((n) => ({
+    c: byName(n),
+    r: false,
+  }));
+  assert.deepEqual(repeats(picks), [
+    { rank: 5, count: 3 },
+    { rank: 14, count: 2 },
+  ]);
+});
+
+test("a question and a birth date have numbers", () => {
+  assert.deepEqual(wordNumber("abc"), { total: 6, root: 6 });
+  assert.deepEqual(wordNumber("Élan"), { total: 14, root: 5 }); // e5 l3 a1 n5
+  assert.equal(wordNumber("?!"), null);
+  assert.deepEqual(lifePath("1990-07-14"), { total: 31, number: 4 });
+  assert.deepEqual(lifePath("1954-06-04"), { total: 29, number: 11 }); // master number kept
+  assert.equal(lifePath("14/07/1990"), null);
+  assert.deepEqual(birthCards("1990-07-14"), [4]); // 31 reduces to 4
+  assert.deepEqual(birthCards("1999-09-01"), [11, 2]); // 38 reduces to 11, Justice, then 2
+  assert.deepEqual(birthCards("1950-01-03"), [19, 10, 1]); // the Sun, the Wheel, the Magician
+});
+
+test("the numbers of a reading name the quintessence and notice the birth card", () => {
+  const picks = [
+    { c: byName("The Emperor"), r: false },
+    { c: byName("Five of Cups"), r: false },
+    { c: byName("Five of Wands"), r: true },
+  ];
+  const out = numberReading(picks, "abc", "1990-07-14");
+  assert.equal(out.quint.trump, 14);
+  assert.match(out.lines[0], /you get 14: Temperance/);
+  assert.ok(out.lines.some((l) => /Two Fives/.test(l)));
+  assert.ok(out.lines.some((l) => /add to 6, a 6/.test(l)));
+  assert.ok(out.lines.some((l) => /life path of 4.*The Emperor is on the cloth/.test(l)));
+  assert.equal(numberReading(picks, "", "").lines.length, 3);
+});
+
+test("every card has deeper lore", () => {
+  for (const c of ALL) {
+    const lore = cardLore(c);
+    assert.ok(lore.number && lore.stars && lore.deep && lore.ask.endsWith("?"), CARDS[c].name);
+    assert.equal(lore.picture !== null, isMajor(c));
+  }
+  assert.match(cardLore(byName("The Tower")).number, /16 reduces to 7 \(1 \+ 6 = 7\).*The Chariot/);
+  assert.equal(cardLore(byName("Two of Wands")).stars, "Mars in Aries");
+  assert.match(cardLore(byName("Queen of Cups")).number, /Water of Water/);
+  assert.match(cardLore(byName("Ten of Swords")).number, /10 reduces to 1/);
 });
