@@ -145,47 +145,67 @@ async function shuffle(kind: MoveKind, times: number): Promise<void> {
 /* the top cards of the stack are the last children */
 const pileOf = (i: number): number => (i < 5 ? 2 : i < 11 ? 1 : 0);
 
-/** Cuts asked for in this round, and how many are done. */
-let cuts = { asked: 0, done: 0 };
+/** How many cuts were asked for, and whether the table is waiting for the player to choose a pile. */
+let cutsAsked = 1;
+let choosing = false;
+
+const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, calm ? 0 : ms));
 
 function splitPiles(): void {
   kids("deck").forEach((c, i) => {
-    c.style.transition = calm ? "none" : "transform .5s";
+    c.style.transition = calm ? "none" : "transform .4s";
     c.style.transform = `translateX(${(pileOf(i) - 1) * 112}%)`;
     c.dataset.pile = String(pileOf(i));
   });
-  $("deck").classList.add("cutting");
-  const count = cuts.asked > 1 ? ` Cut ${cuts.done + 1} of ${cuts.asked}.` : "";
-  $("shuffleSay").textContent = `Three piles. One of them is warmer than the others.${count}`;
 }
 
-/** Cut the deck in three a number of times; you choose a pile each time. */
-function startCut(times: number): void {
-  if (busy) return;
-  busy = true;
-  cuts = { asked: times, done: 0 };
-  $("shuffleBtns").hidden = true;
-  $("cutBtns").hidden = false;
-  splitPiles();
-}
-
-function endCut(pile: number): void {
-  if (!$("deck").classList.contains("cutting")) return;
-  state.deck = cutDeck(state.deck, pile);
+function gatherPiles(): void {
   kids("deck").forEach((c) => {
     c.style.transform = "none";
   });
+}
+
+/** Lift the chosen pile a little, so the eye follows which one goes on top. */
+function liftPile(pile: number): void {
+  kids("deck").forEach((c, i) => {
+    if (pileOf(i) === pile) c.style.transform = `translateX(${(pile - 1) * 112}%) translateY(-12%)`;
+  });
+}
+
+/** Cut the deck in three. The player chooses a pile once; any further cuts repeat that choice. */
+function startCut(times: number): void {
+  if (busy) return;
+  busy = true;
+  cutsAsked = times;
+  choosing = true;
+  $("shuffleBtns").hidden = true;
+  $("cutBtns").hidden = false;
+  $("deck").classList.add("cutting");
+  splitPiles();
+  const more = times > 1 ? ` I will cut the same way ${times} times.` : "";
+  $("shuffleSay").textContent = `Three piles. One of them is warmer than the others.${more}`;
+}
+
+async function endCut(pile: number): Promise<void> {
+  if (!choosing) return;
+  choosing = false;
   $("deck").classList.remove("cutting");
-  state.shuffles++;
-  cuts.done++;
-  if (cuts.done < cuts.asked) {
-    /* gather the deck, then lay out three piles again */
-    tally();
-    setTimeout(splitPiles, calm ? 0 : 550);
-    return;
+  $("cutBtns").hidden = true;
+  const speed = Math.min(6, Math.max(1, cutsAsked / 2.5));
+  for (let k = 0; k < cutsAsked; k++) {
+    if (k > 0) {
+      splitPiles();
+      await pause(450 / speed);
+    }
+    liftPile(pile);
+    await pause(300 / speed);
+    state.deck = cutDeck(state.deck, pile);
+    gatherPiles();
+    state.shuffles++;
+    tally(cutsAsked > 1 ? `${k + 1} of ${cutsAsked}\u2026` : undefined);
+    await pause(450 / speed);
   }
   $("shuffleBtns").hidden = false;
-  $("cutBtns").hidden = true;
   busy = false;
   tally(SAYS.cut[ri(2)]);
 }
@@ -475,11 +495,11 @@ export function initReading(): void {
   });
   $("cutBtns").addEventListener("click", (e) => {
     const pile = clickedButton(e)?.dataset.pile;
-    if (pile) endCut(Number(pile));
+    if (pile) void endCut(Number(pile));
   });
   $("deck").addEventListener("click", (e) => {
     const pile = (e.target as HTMLElement).dataset.pile;
-    if ($("deck").classList.contains("cutting") && pile) endCut(Number(pile));
+    if (pile) void endCut(Number(pile));
   });
   $("toPick").addEventListener("click", () => {
     if (!busy) go("pick");
