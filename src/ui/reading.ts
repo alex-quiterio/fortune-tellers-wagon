@@ -5,7 +5,7 @@ import type { Position, Spread } from "../data/spreads.ts";
 import { rnd, ri } from "../core/random.ts";
 import { DECK_SIZE, riffle, overhand, scatter, cutDeck } from "../core/deck.ts";
 import { riddleOptions, summaryLines, readingText } from "../core/reading.ts";
-import { numberReading } from "../core/numerology.ts";
+import { numberReading, lifePath, birthCards } from "../core/numerology.ts";
 import { loreHtml } from "./lore.ts";
 import { state, reset, freshReading } from "../state.ts";
 import { $, esc, calm, anim, coins, clickedButton } from "./dom.ts";
@@ -17,7 +17,18 @@ const extent = (pos: Position[]): [number, number] => [Math.max(...pos.map((p) =
 const kids = (id: string): HTMLElement[] => Array.from($(id).children) as HTMLElement[];
 
 /* ---------- 1. intention ---------- */
+/** Under the birth date: the life path and birth cards it gives, shown as soon as a date is in. */
+function drawBirth(): void {
+  const path = lifePath(state.birth);
+  const cards = birthCards(state.birth);
+  $("birthSay").innerHTML = path
+    ? `${cards.map((c) => `<img src="${CARDS[c].img}" alt="">`).join("")}
+       <p><b>Life path ${path.number}</b><br>${cards.length > 1 ? "Birth cards" : "Birth card"}: ${cards.map((c) => CARDS[c].name).join(", ")}</p>`
+    : "";
+}
+
 function drawIntent(): void {
+  drawBirth();
   $<HTMLTextAreaElement>("intention").value = state.intention;
   const birth = $<HTMLInputElement>("birth");
   birth.value = state.birth;
@@ -477,6 +488,7 @@ export function initReading(): void {
   });
   $<HTMLInputElement>("birth").addEventListener("change", (e) => {
     state.birth = (e.target as HTMLInputElement).value;
+    drawBirth();
   });
   document.querySelectorAll<HTMLElement>(".chip").forEach((b) =>
     b.addEventListener("click", () => {

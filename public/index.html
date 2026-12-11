@@ -57,10 +57,16 @@
               <button type="button" class="chip">What am I ready to put down?</button>
             </div>
           </div>
-          <div>
-            <label class="lab" for="birth">Your birth date <small>optional, for the numbers</small></label>
-            <input type="date" id="birth" min="1900-01-01" />
-            <p class="hint">It adds your life path and birth cards to the reading, and never leaves this page.</p>
+          <div class="birthbox">
+            <div class="star" aria-hidden="true">✦</div>
+            <div class="birthask">
+              <label class="lab" for="birth">Your birth date</label>
+              <p>Give it and the reading adds your life path number and your birth cards. It is optional and never leaves this page.</p>
+            </div>
+            <div class="birthin">
+              <input type="date" id="birth" min="1900-01-01" />
+              <div class="birthsay" id="birthSay" aria-live="polite"></div>
+            </div>
           </div>
           <fieldset>
             <legend>The arrangement</legend>
