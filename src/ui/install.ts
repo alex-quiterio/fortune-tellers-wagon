@@ -34,6 +34,12 @@ async function store(): Promise<void> {
     return;
   }
   say("Packing the wagon: storing all 78 cards on this device\u2026");
+  /* A stored copy opened this page. When a newer one finishes downloading, offer it; never reload mid-reading. */
+  if (navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      $("fresh").hidden = false;
+    });
+  }
   try {
     await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
@@ -71,5 +77,6 @@ export function initInstall(): void {
     $("keepHow").hidden = true;
     say("Installed. Everything is stored on this device and opens without internet.");
   });
+  $("freshGo").addEventListener("click", () => location.reload());
   void store();
 }

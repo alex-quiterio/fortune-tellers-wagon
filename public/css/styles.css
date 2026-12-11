@@ -1873,3 +1873,29 @@ input[type="search"] {
   border-top: 1px dashed #b79d6c;
   padding-top: 10px;
 }
+
+/* a newer version has been stored: offer to load it */
+.fresh {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px 10px 18px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 2px solid var(--brass);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.fresh[hidden] {
+  display: none;
+}
+.fresh .btn {
+  font-size: 1rem;
+  padding: 0.35em 0.9em;
+}
