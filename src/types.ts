@@ -115,6 +115,9 @@ export interface CardLore {
   shadow: string | null;
   deep: string;
   picture: string | null;
+  love: string;
+  work: string;
+  advice: string;
   ask: string;
 }
 

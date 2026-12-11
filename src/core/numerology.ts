@@ -5,7 +5,8 @@
  * its rank, and the court cards stand outside the count. A sum is reduced by
  * adding its digits. 22 stands for The Fool.
  */
-import { CARDS, isMajor, rankOf } from "../data/cards.ts";
+import { MAJORS, CARDS, isMajor, rankOf } from "../data/cards.ts";
+import { CARD_DEPTH, MINOR_DEPTH } from "../data/depth.ts";
 import {
   NUMBERS,
   NUMBER_WORDS,
@@ -186,14 +187,16 @@ function numberLine(c: number): string {
  * Returns { number, stars, light, shadow, deep, picture, ask }; light, shadow and picture are null for suit cards.
  */
 export function cardLore(c: number): CardLore {
+  const [love, work, advice] = CARD_DEPTH[c];
   if (isMajor(c)) {
     const [stars, light, shadow, deep, picture, ask] = MAJOR_LORE[c];
-    return { number: numberLine(c), stars, light, shadow, deep, picture, ask };
+    return { number: numberLine(c), stars, light, shadow, deep, picture, love, work, advice, ask };
   }
   const rank = rankOf(c);
   const s = CARDS[c].suit;
   const suit = SUIT_LORE[s];
   const stars = rank === 1 ? `The root of ${suit.element}` : rank <= 10 ? DECANS[s][rank - 2] : `${COURT_ELEMENT[rank]} of ${suit.element}`;
   const deep = `${RANK_LORE[rank]} This suit is ${suit.element}, and it rules ${suit.realm}.`;
-  return { number: numberLine(c), stars, light: null, shadow: null, deep, picture: null, ask: MINOR_ASKS[s][rank - 1] };
+  const [light, shadow, picture] = MINOR_DEPTH[c - MAJORS];
+  return { number: numberLine(c), stars, light, shadow, deep, picture, love, work, advice, ask: MINOR_ASKS[s][rank - 1] };
 }

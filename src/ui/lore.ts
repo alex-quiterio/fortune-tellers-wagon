@@ -11,6 +11,7 @@ export function loreHtml(c: number, reversed: boolean): string {
     <dl>${row("Number", lore.number)}${row("Stars", capital(lore.stars))}${row("In the light", lore.light && capital(lore.light))}${row("In shadow", lore.shadow && capital(lore.shadow))}</dl>
     <p>${lore.deep}</p>
     ${lore.picture ? `<p><b>In the picture.</b> ${lore.picture}</p>` : ""}
+    <dl class="life">${row("In love", lore.love)}${row("In work", lore.work)}${row("Advice", lore.advice)}</dl>
     ${reversed ? `<p class="ask">Reversed, a card's force turns inward, runs late or is overdone. Read its shadow side first.</p>` : ""}
     <p class="askq">${lore.ask}</p></details>`;
 }

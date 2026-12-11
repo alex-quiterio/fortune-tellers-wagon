@@ -37,7 +37,9 @@ export function findCards(group: string, query: string): number[] {
     if (byName.includes(c)) return false;
     const card = CARDS[c];
     const lore = cardLore(c);
-    return has([card.name, card.up, card.rev, card.riddle, lore.stars, lore.light, lore.shadow].join(" "));
+    return has(
+      [card.name, card.up, card.rev, card.riddle, lore.stars, lore.light, lore.shadow, lore.love, lore.work, lore.advice].join(" "),
+    );
   });
   return [...byName, ...byText];
 }

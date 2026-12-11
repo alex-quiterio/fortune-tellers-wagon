@@ -345,7 +345,7 @@ test("every card has deeper lore", () => {
   for (const c of ALL) {
     const lore = cardLore(c);
     assert.ok(lore.number && lore.stars && lore.deep && lore.ask.endsWith("?"), CARDS[c].name);
-    assert.equal(lore.picture !== null, isMajor(c));
+    assert.ok(lore.picture && lore.light && lore.shadow && lore.love && lore.work && lore.advice, CARDS[c].name);
   }
   assert.match(cardLore(byName("The Tower")).number, /16 reduces to 7 \(1 \+ 6 = 7\).*The Chariot/);
   assert.equal(cardLore(byName("Two of Wands")).stars, "Mars in Aries");
