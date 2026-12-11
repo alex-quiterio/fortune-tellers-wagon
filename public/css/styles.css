@@ -2601,3 +2601,45 @@ footer::before {
   border-color: var(--velvet);
   color: var(--cream);
 }
+
+/* papyrus, recoloured for the night palette: pale moonlit ivory with faint fibres, not mustard */
+.bill {
+  background:
+    linear-gradient(90deg, rgba(88, 74, 112, 0.3), transparent 5%, transparent 95%, rgba(88, 74, 112, 0.3)),
+    repeating-linear-gradient(0deg, rgba(120, 104, 78, 0.07) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(120, 104, 78, 0.055) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(90deg, transparent 0 53px, rgba(255, 255, 255, 0.28) 53px 56px),
+    linear-gradient(#efe8d8, #f5efe1 30%, #ebe3d0 72%, #f0e9d9);
+  background-size: calc(100% - 2 * var(--edge)) 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.bill::before,
+.bill::after {
+  background:
+    radial-gradient(circle at 13px 50%, #3d3552 0 3px, #b9a56f 4px 6px, transparent 7px),
+    radial-gradient(circle at calc(100% - 13px) 50%, #3d3552 0 3px, #b9a56f 4px 6px, transparent 7px),
+    repeating-linear-gradient(90deg, rgba(90, 78, 60, 0.08) 0 2px, transparent 2px 11px),
+    linear-gradient(#8d8266, #e2d9c2 22%, #fbf7ec 42%, #e6ddc7 62%, #b3a888 82%, #6b6049);
+}
+.bill::before {
+  box-shadow: 0 7px 9px -3px rgba(40, 30, 70, 0.45);
+}
+.bill::after {
+  box-shadow: 0 -7px 9px -3px rgba(40, 30, 70, 0.35);
+}
+.deep,
+.induel,
+.deep dl.life,
+.lastword .closing {
+  border-color: #c9bda0;
+}
+.why,
+.spreads label:has(input:checked),
+textarea,
+input[type="date"],
+input[type="search"],
+input[type="number"],
+.fresh {
+  background-color: #f3ecdd;
+}
