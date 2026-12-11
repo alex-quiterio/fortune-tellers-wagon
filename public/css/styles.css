@@ -1899,3 +1899,58 @@ input[type="search"] {
   font-size: 1rem;
   padding: 0.35em 0.9em;
 }
+
+/* ---------- the cream panels are papyrus scrolls: a fibrous sheet between two rolled ends ---------- */
+.bill {
+  --edge: 12px;
+  --pad: 24px;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0 calc(var(--pad) + var(--edge));
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+  background:
+    linear-gradient(90deg, rgba(110, 74, 24, 0.38), transparent 5%, transparent 95%, rgba(110, 74, 24, 0.38)),
+    repeating-linear-gradient(0deg, rgba(128, 92, 38, 0.13) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(128, 92, 38, 0.1) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(90deg, transparent 0 37px, rgba(255, 246, 214, 0.22) 37px 40px),
+    linear-gradient(#e9d5a3, #f1e1b6 30%, #e6cf98 70%, #ecd9a8);
+  background-size: calc(100% - 2 * var(--edge)) 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.bill::before,
+.bill::after {
+  content: "";
+  flex: none;
+  position: sticky;
+  z-index: 3;
+  height: 30px;
+  margin-inline: calc(-1 * (var(--pad) + var(--edge)));
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 13px 50%, #4d3716 0 3px, #9a7738 4px 6px, transparent 7px),
+    radial-gradient(circle at calc(100% - 13px) 50%, #4d3716 0 3px, #9a7738 4px 6px, transparent 7px),
+    repeating-linear-gradient(90deg, rgba(90, 62, 22, 0.14) 0 2px, transparent 2px 9px),
+    linear-gradient(#7d5e2c, #d9bf85 22%, #f5e6bd 42%, #dcc38a 62%, #a98848 82%, #5f4519);
+}
+.bill::before {
+  top: 0;
+  box-shadow: 0 7px 8px -3px rgba(60, 38, 10, 0.55);
+}
+.bill::after {
+  bottom: 0;
+  box-shadow: 0 -7px 8px -3px rgba(60, 38, 10, 0.45);
+}
+@media (max-width: 640px) {
+  .bill {
+    --edge: 8px;
+    --pad: 16px;
+    padding: 0 calc(var(--pad) + var(--edge));
+  }
+  .bill::before,
+  .bill::after {
+    height: 24px;
+  }
+}
