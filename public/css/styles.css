@@ -1,11 +1,4 @@
-/* The fonts live in the repo so the app works with no internet. Both are under the SIL Open Font License. */
-@font-face {
-  font-family: "Berkshire Swash";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/berkshire-swash.woff2") format("woff2");
-}
+/* The font lives in the repo so the app works with no internet. IM Fell English, SIL Open Font License. */
 @font-face {
   font-family: "IM Fell English";
   font-style: normal;
@@ -1952,5 +1945,642 @@ input[type="search"] {
   .bill::before,
   .bill::after {
     height: 24px;
+  }
+}
+
+/* ==========================================================================
+   The professional pass. Same caravan, better tailoring: one display face kept
+   for titles, small capitals for everything you press, hairline brass rules in
+   place of heavy borders, and a centred masthead.
+   ========================================================================== */
+:root {
+  --night: #120914;
+  --velvet: #541029;
+  --velvet-deep: #2a0717;
+  --brass: #d0a851;
+  --brass-dim: #8c6c32;
+  --cream: #f2e5c8;
+  --hair: rgba(208, 168, 81, 0.42);
+  --caps: 0.8rem;
+}
+body {
+  background:
+    radial-gradient(70rem 26rem at 50% -8rem, rgba(208, 168, 81, 0.16), transparent 70%),
+    radial-gradient(46rem 46rem at 100% 105%, rgba(30, 127, 124, 0.1), transparent 70%),
+    radial-gradient(46rem 46rem at 0% 105%, rgba(84, 16, 41, 0.5), transparent 70%), var(--night);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--brass);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+/* small capitals: the voice of the controls */
+.modes button,
+.steps,
+.btn,
+.linkbtn,
+.sign p,
+.bowl,
+.slots li,
+.score li,
+.bill .slotnav button,
+.slot .tag,
+footer,
+#bookCount,
+.tally {
+  font-family: var(--body);
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: var(--caps);
+}
+
+/* the valance: velvet scallops with a brass trim, in place of the striped awning */
+.awning {
+  height: 12px;
+  background: linear-gradient(#6b1637, #3a0a20);
+  border-bottom: 1px solid var(--brass);
+}
+.awning::after {
+  top: 12px;
+  height: 24px;
+  background:
+    radial-gradient(circle at 20px 21px, var(--brass) 0 2px, transparent 3px) 0 0/40px 24px repeat-x,
+    radial-gradient(circle at 20px 0, #4a0d27 0 17px, var(--brass) 17.5px 18.5px, transparent 19px) 0 0/40px 24px repeat-x;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+}
+
+/* masthead */
+.wrap {
+  padding-top: 64px;
+  gap: 26px;
+}
+header {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+.sign h1 {
+  font-size: clamp(2.3rem, 5.6vw, 4rem);
+  line-height: 1.05;
+  color: var(--brass);
+  background: linear-gradient(#f6e2a6, #d0a851 45%, #a57c2e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgba(208, 168, 81, 0.22));
+  padding-bottom: 0.08em;
+}
+.sign p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 10px;
+  opacity: 0.8;
+  letter-spacing: 0.2em;
+}
+.sign p::before,
+.sign p::after {
+  content: "";
+  flex: 0 1 90px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brass));
+}
+.sign p::after {
+  background: linear-gradient(270deg, transparent, var(--brass));
+}
+header > .row {
+  gap: 18px;
+  justify-content: center;
+}
+.bowl {
+  gap: 8px;
+  opacity: 0.9;
+}
+.bowl b {
+  font-size: 1.25rem;
+  letter-spacing: 0;
+}
+.coin {
+  width: 18px;
+  height: 18px;
+}
+.linkbtn {
+  text-decoration: none;
+  border-bottom: 1px solid var(--hair);
+  padding: 2px 0;
+}
+.linkbtn:hover {
+  border-bottom-color: var(--brass);
+}
+@media (min-width: 1000px) {
+  header > .row {
+    position: absolute;
+    right: 0;
+    top: -34px;
+  }
+}
+
+/* the three doors: text tabs on one brass rule */
+.modes {
+  justify-content: center;
+  gap: 0 8px;
+  border-bottom: 1px solid var(--hair);
+}
+.modes button {
+  padding: 0.95em 1.5em 0.85em;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--cream);
+  opacity: 0.72;
+  transition:
+    opacity 0.15s,
+    color 0.15s;
+}
+.modes button:hover {
+  opacity: 1;
+}
+.modes button[aria-pressed="true"] {
+  background: none;
+  color: var(--brass);
+  border-bottom-color: var(--brass);
+  opacity: 1;
+}
+
+/* the four steps, numbered */
+.steps {
+  justify-content: center;
+  gap: 8px 0;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  gap: 10px;
+  opacity: 0.5;
+}
+.steps li::before {
+  content: counter(step, upper-roman);
+  width: 2.1em;
+  height: 2.1em;
+  transform: none;
+  border-radius: 50%;
+  border: 1px solid var(--hair);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  background: none;
+}
+.steps li.on::before,
+.steps li.done::before {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: var(--ink);
+}
+.steps li.done::before {
+  background: none;
+  color: var(--brass);
+}
+.steps li:not(:last-child)::after {
+  content: "";
+  width: clamp(14px, 4vw, 46px);
+  height: 1px;
+  margin: 0 12px 0 4px;
+  background: var(--hair);
+}
+
+/* the cloth: a framed panel with notched corners */
+.table {
+  border-radius: 3px;
+  padding: clamp(20px, 3.4vw, 44px);
+  border: 1px solid var(--brass);
+  background:
+    radial-gradient(circle at 0 0, transparent 0 15px, var(--brass) 15.5px 16.5px, transparent 17px) 0 0/34px 34px no-repeat,
+    radial-gradient(circle at 100% 0, transparent 0 15px, var(--brass) 15.5px 16.5px, transparent 17px) 100% 0/34px 34px no-repeat,
+    radial-gradient(circle at 0 100%, transparent 0 15px, var(--brass) 15.5px 16.5px, transparent 17px) 0 100%/34px 34px no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 0 15px, var(--brass) 15.5px 16.5px, transparent 17px) 100% 100%/34px 34px no-repeat,
+    radial-gradient(circle at 50% 0, rgba(255, 214, 140, 0.16), transparent 58%),
+    radial-gradient(circle at 12px 12px, rgba(208, 168, 81, 0.09) 0 1.2px, transparent 2px) 0 0/24px 24px,
+    radial-gradient(circle at 0 0, rgba(208, 168, 81, 0.06) 0 1.2px, transparent 2px) 0 0/24px 24px,
+    linear-gradient(#5a1230, #2d0819);
+  box-shadow:
+    inset 0 0 0 6px var(--velvet-deep),
+    inset 0 0 0 7px var(--hair),
+    0 30px 70px rgba(0, 0, 0, 0.65);
+}
+.phase {
+  gap: 22px;
+}
+.teller {
+  font-size: 1.32rem;
+  line-height: 1.4;
+}
+
+/* buttons */
+.btn {
+  padding: 0.95em 1.7em;
+  border-radius: 3px;
+  border: 1px solid #f0d893;
+  background: linear-gradient(#ecd08a, #d0a851 50%, #b98f3c);
+  color: #2a1608;
+  font-weight: 400;
+  box-shadow:
+    inset 0 0 0 1px rgba(70, 42, 8, 0.28),
+    0 8px 18px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 0.12s,
+    filter 0.12s,
+    background-color 0.12s;
+}
+.btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 0 0 1px rgba(70, 42, 8, 0.28);
+}
+.btn.quiet {
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--brass);
+  color: var(--cream);
+  box-shadow: none;
+}
+.btn.quiet:hover {
+  background: rgba(208, 168, 81, 0.14);
+  filter: none;
+}
+.btn:disabled {
+  filter: saturate(0.35) brightness(0.7);
+}
+
+/* fields, chips and cards of choice */
+textarea,
+input[type="date"],
+input[type="search"],
+input[type="number"] {
+  border-radius: 3px;
+  border: 1px solid var(--brass);
+  box-shadow: inset 0 2px 6px rgba(70, 42, 8, 0.18);
+}
+label.lab,
+legend,
+.phase h3.sub,
+.rules summary {
+  font-size: 1.4rem;
+}
+.chip {
+  border: 1px solid var(--hair);
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.3em 1em;
+}
+.chip:hover {
+  border-color: var(--brass);
+}
+.spreads label,
+.meter,
+.hand button,
+.birthbox,
+.keep,
+.why {
+  border-radius: 3px;
+  border-width: 1px;
+}
+.spreads label {
+  border-color: var(--hair);
+  background: rgba(0, 0, 0, 0.24);
+  transition:
+    border-color 0.15s,
+    translate 0.15s;
+}
+.spreads label:hover {
+  border-color: var(--brass);
+  translate: 0 -2px;
+}
+.slots li,
+.score li {
+  border-radius: 3px;
+  padding: 0.35em 1em;
+}
+.birthbox {
+  border-color: var(--brass);
+  box-shadow:
+    inset 0 0 0 4px var(--velvet-deep),
+    inset 0 0 0 5px var(--hair);
+}
+.keep {
+  border-style: solid;
+  border-color: var(--hair);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 20px 24px;
+}
+.slot .tag {
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+}
+.tally {
+  opacity: 0.85;
+}
+
+/* colophon */
+footer {
+  align-self: center;
+  text-align: center;
+  font-size: 0.7rem;
+  line-height: 1.9;
+  opacity: 0.6;
+  max-width: 62em;
+  padding-top: 22px;
+  border-top: 1px solid var(--hair);
+  position: relative;
+}
+footer::before {
+  content: "\2726";
+  position: absolute;
+  top: -0.95em;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 12px;
+  background: var(--night);
+  color: var(--brass);
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 50px;
+    gap: 18px;
+  }
+  .sign h1 {
+    font-size: clamp(1.5rem, 7.2vw, 2.2rem);
+  }
+  .sign p {
+    letter-spacing: 0.1em;
+    font-size: 0.66rem;
+    gap: 8px;
+  }
+  .sign p::before,
+  .sign p::after {
+    flex-basis: 16px;
+  }
+  .modes {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .modes button {
+    flex: 1 1 0;
+    padding: 0.9em 0.3em 0.8em;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+  .steps {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    justify-content: space-between;
+  }
+  .steps li {
+    gap: 6px;
+  }
+  .steps li:not(:last-child)::after {
+    display: none;
+  }
+  .btn {
+    font-size: 0.8rem;
+    padding: 1em 1.2em;
+  }
+  .table {
+    padding: 20px 16px;
+  }
+}
+
+/* ==========================================================================
+   New wave mystic. Midnight indigo in place of velvet red, a starfield, moon
+   phases over a wide-set title, and one old serif doing all the talking.
+   ========================================================================== */
+:root {
+  --night: #0b0a1c;
+  --velvet: #2c1d55;
+  --velvet-deep: #130e2a;
+  --brass: #e0c27a;
+  --brass-dim: #8f7a4a;
+  --peacock: #2a7f86;
+  --cream: #f3ead6;
+  --ink: #1b1430;
+  --hair: rgba(224, 194, 122, 0.38);
+  --display: "IM Fell English", "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+body {
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, 0.75) 50%, transparent 51%) 0 0/340px 300px,
+    radial-gradient(1px 1px at 68% 42%, rgba(255, 244, 214, 0.6) 50%, transparent 51%) 0 0/260px 380px,
+    radial-gradient(1.4px 1.4px at 38% 76%, rgba(214, 205, 255, 0.55) 50%, transparent 51%) 0 0/420px 340px,
+    radial-gradient(0.8px 0.8px at 86% 12%, rgba(255, 255, 255, 0.5) 50%, transparent 51%) 0 0/190px 230px,
+    radial-gradient(60rem 34rem at 50% -10rem, rgba(126, 96, 214, 0.34), transparent 70%),
+    radial-gradient(44rem 44rem at 105% 100%, rgba(42, 127, 134, 0.2), transparent 70%),
+    radial-gradient(44rem 44rem at -5% 100%, rgba(150, 70, 160, 0.2), transparent 70%),
+    var(--night);
+  background-attachment: fixed;
+}
+.awning {
+  display: none;
+}
+.wrap {
+  padding-top: 56px;
+}
+
+/* masthead: moons, then the name set wide */
+.moons {
+  display: block;
+  margin: 0 auto 18px;
+  color: var(--brass);
+  filter: drop-shadow(0 0 8px rgba(224, 194, 122, 0.5));
+}
+.sign h1 {
+  font-family: var(--body);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  margin-right: -0.22em;
+  font-size: clamp(1.5rem, 3.9vw, 2.9rem);
+  line-height: 1.25;
+  background: linear-gradient(#fbf0cf, #e0c27a 55%, #b99a55);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 22px rgba(224, 194, 122, 0.28));
+}
+.sign p {
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-size: 1.05rem;
+  margin-top: 12px;
+}
+h2,
+h3,
+label.lab,
+legend,
+.rules summary,
+.phase h3.sub,
+.spreads .nm,
+.deep summary,
+.keep h2 {
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+label.lab,
+legend,
+.phase h3.sub,
+.rules summary {
+  font-size: 1.5rem;
+}
+.bill h3,
+.lastword h2,
+.phase h2 {
+  font-style: italic;
+}
+
+/* the cloth becomes a night sky panel */
+.table {
+  border-radius: 18px;
+  border-color: var(--hair);
+  background:
+    radial-gradient(circle at 50% -20%, rgba(150, 120, 240, 0.3), transparent 60%),
+    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.5) 50%, transparent 51%) 0 0/170px 190px,
+    radial-gradient(1px 1px at 70% 80%, rgba(255, 240, 200, 0.4) 50%, transparent 51%) 0 0/230px 210px,
+    linear-gradient(#251a4b, #120d29);
+  box-shadow:
+    inset 0 0 0 5px rgba(11, 10, 28, 0.55),
+    inset 0 0 0 6px var(--hair),
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    0 0 90px rgba(126, 96, 214, 0.14);
+}
+.table::before {
+  background: radial-gradient(circle at 50% -10%, rgba(170, 140, 255, 0.14), transparent 55%);
+}
+
+/* softer, rounder controls */
+.btn {
+  border-radius: 999px;
+  border-color: #f4e2ad;
+  background: linear-gradient(#f3dfa6, #e0c27a 50%, #c4a35c);
+  color: #1b1430;
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 44, 10, 0.2),
+    0 0 24px rgba(224, 194, 122, 0.25),
+    0 8px 18px rgba(0, 0, 0, 0.4);
+}
+.btn.quiet {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--hair);
+  box-shadow: none;
+}
+.btn.quiet:hover {
+  border-color: var(--brass);
+  background: rgba(224, 194, 122, 0.1);
+}
+.chip,
+.slots li,
+.score li {
+  border-radius: 999px;
+}
+.spreads label,
+.meter,
+.hand button,
+.birthbox,
+.keep,
+.why {
+  border-radius: 14px;
+}
+.spreads label,
+.meter,
+.hand button,
+.keep {
+  background: rgba(255, 255, 255, 0.035);
+}
+.spreads label:has(input:checked) {
+  box-shadow:
+    0 0 0 3px rgba(224, 194, 122, 0.4),
+    0 0 30px rgba(224, 194, 122, 0.25);
+}
+.birthbox {
+  background: radial-gradient(120% 140% at 0% 0%, rgba(150, 120, 240, 0.22), transparent 60%), rgba(255, 255, 255, 0.03);
+  border-color: var(--hair);
+  box-shadow: none;
+}
+textarea,
+input[type="date"],
+input[type="search"],
+input[type="number"] {
+  border-radius: 12px;
+  border-color: var(--hair);
+}
+.modes button[aria-pressed="true"] {
+  text-shadow: 0 0 14px rgba(224, 194, 122, 0.6);
+}
+.steps li.on::before {
+  box-shadow: 0 0 14px rgba(224, 194, 122, 0.6);
+}
+footer::before {
+  content: "\263E";
+  font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 36px;
+  }
+  .moons {
+    width: 170px;
+    height: auto;
+    margin-bottom: 12px;
+  }
+  .sign h1 {
+    white-space: normal;
+    font-size: clamp(1.15rem, 5.6vw, 1.6rem);
+    letter-spacing: 0.16em;
+    margin-right: -0.16em;
+  }
+  .sign p {
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+  }
+  .table {
+    border-radius: 14px;
+  }
+  label.lab,
+  legend,
+  .phase h3.sub,
+  .rules summary {
+    font-size: 1.3rem;
+  }
+}
+
+/* fixes after looking at it */
+.spreads label:has(input:checked) .nm {
+  color: var(--velvet);
+}
+@media (max-width: 640px) {
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .steps li {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
   }
 }

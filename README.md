@@ -1,6 +1,6 @@
 # The Fortune-teller's Wagon
 
-A tarot game for the browser, set at a fortune-teller's caravan table: velvet cloth, brass, a striped awning and one candle. It uses all 78 cards of the Rider–Waite–Smith deck.
+A tarot game for the browser, set at a fortune-teller's caravan table under a night sky: midnight indigo, fine gold lines, moon phases and papyrus scrolls. It uses all 78 cards of the Rider–Waite–Smith deck.
 
 **Play it:** https://alex-quiterio.github.io/fortune-tellers-wagon/ (add `#duel` to open the duel directly)
 
@@ -86,7 +86,7 @@ Open the site once while online. It stores all of its files (about 12 MB: the co
 
 To get it as an app with its own icon, press **Install the app** at the bottom of the page (Chrome, Edge, Android). On an iPhone or iPad use Share, then "Add to Home Screen"; in Safari on a Mac use File, then "Add to Dock".
 
-How it works: `public/sw.js` is a service worker that serves stored files first. `scripts/precache.js` runs at the end of the build and writes the file list and a content hash into `dist/sw.js`, so every deploy replaces the stored copy on the next visit. The fonts (Berkshire Swash and IM Fell English, SIL Open Font License) are in `public/fonts/`.
+How it works: `public/sw.js` is a service worker that serves stored files first. `scripts/precache.js` runs at the end of the build and writes the file list and a content hash into `dist/sw.js`, so every deploy replaces the stored copy on the next visit. The font (IM Fell English, SIL Open Font License) is in `public/fonts/`.
 
 ## The card book
 
@@ -164,6 +164,6 @@ The coin count is kept in the browser's local storage. Nothing else is stored, a
 
 ## Credits
 
-Card art is the Rider–Waite–Smith deck, drawn by Pamela Colman Smith in 1909 and in the public domain, taken from Wikimedia Commons. Type is Berkshire Swash and IM Fell English from Google Fonts.
+Card art is the Rider–Waite–Smith deck, drawn by Pamela Colman Smith in 1909 and in the public domain, taken from Wikimedia Commons. Type is IM Fell English (SIL Open Font License), served from the repo.
 
 For play and reflection. The cards advise; you decide.
