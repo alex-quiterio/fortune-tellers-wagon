@@ -6,7 +6,7 @@
     <title>Fortune-teller's wagon tarot</title>
     <meta
       name="claude:search"
-      content="A tarot card game set at a fortune-teller's caravan table. It has two modes. In a reading you set an intention, choose a spread (one card, three cards, crossroads, horseshoe or Celtic Cross), shuffle and cut the deck, pick cards from a fan, then solve a riddle to turn each card and read its meaning, with numerology, astrology and symbol notes for every card. In a duel you fight the computer to 21 points: every card has a power, an element and its own ability. Uses the 78 Rider-Waite-Smith card images, with velvet, brass and candlelight styling."
+      content="A tarot card game set at a fortune-teller's caravan table. It has two modes. In a reading you set an intention, choose a spread (one card, three cards, crossroads, horseshoe or Celtic Cross), shuffle and cut the deck, pick cards from a fan, then solve a riddle to turn each card and read its meaning, with numerology, astrology and symbol notes for every card. In a duel you fight the computer to 21 points: every card has a power, an element and its own ability. A card book lists all 78 cards with meanings, also called a tarot dictionary. Uses the 78 Rider-Waite-Smith card images, with velvet, brass and candlelight styling."
     />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -37,6 +37,7 @@
       <nav class="modes" aria-label="Game mode">
         <button type="button" id="modeRead" aria-pressed="true">A reading</button>
         <button type="button" id="modeDuel" aria-pressed="false">A duel with the teller</button>
+        <button type="button" id="modeBook" aria-pressed="false">The card book</button>
       </nav>
 
       <ol class="steps" id="steps">
@@ -168,6 +169,21 @@
               <li>First to 21 points wins. Beating the teller pays three coins into the bowl.</li>
             </ul>
           </details>
+        </section>
+
+        <!-- the card book -->
+        <section class="phase" id="p-book" hidden>
+          <p class="teller">Every card in the deck, face up. Look as long as you like; the book does not charge.</p>
+          <div class="bookfind">
+            <label class="lab" for="bookq">Find a card</label>
+            <input type="search" id="bookq" placeholder="A name, or a word like hope" autocomplete="off" />
+          </div>
+          <div class="row" id="bookGroups"></div>
+          <p class="hint" id="bookCount" aria-live="polite"></p>
+          <div class="book">
+            <aside class="bill" id="bookCard" aria-live="polite"></aside>
+            <div class="bookgrid" id="bookGrid"></div>
+          </div>
         </section>
       </main>
 

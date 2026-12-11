@@ -33,6 +33,7 @@ import {
   numberReading,
   cardLore,
 } from "../src/core/numerology.ts";
+import { BOOK_GROUPS, cardPlace, findCards } from "../src/core/book.ts";
 import { riddleOptions, summaryLines, readingText } from "../src/core/reading.ts";
 
 const byName = (name: string): number => {
@@ -350,4 +351,19 @@ test("every card has deeper lore", () => {
   assert.equal(cardLore(byName("Two of Wands")).stars, "Mars in Aries");
   assert.match(cardLore(byName("Queen of Cups")).number, /Water of Water/);
   assert.match(cardLore(byName("Ten of Swords")).number, /10 reduces to 1/);
+});
+
+test("the card book finds cards by shelf and by word", () => {
+  assert.equal(BOOK_GROUPS.length, 6);
+  assert.equal(findCards("all", "").length, 78);
+  assert.equal(findCards("trumps", "").length, 22);
+  for (const suit of ["0", "1", "2", "3"]) assert.equal(findCards(suit, "").length, 14);
+  assert.equal(findCards("all", "the tower")[0], byName("The Tower"));
+  assert.ok(findCards("all", "HOPE").includes(byName("The Star")));
+  assert.ok(findCards("all", "scorpio").includes(byName("Death")));
+  assert.deepEqual(findCards("1", "queen"), [byName("Queen of Cups")]);
+  assert.deepEqual(findCards("all", "zzzz"), []);
+  assert.equal(cardPlace(byName("The Tower")), "Great trump 16");
+  assert.equal(cardPlace(byName("Seven of Cups")), "Number 7 of Cups, the suit of water");
+  assert.equal(cardPlace(byName("Ace of Wands")), "The Ace of Wands, the suit of fire");
 });

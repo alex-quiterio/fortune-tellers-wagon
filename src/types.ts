@@ -6,7 +6,7 @@ export interface Drawn {
   r: boolean;
 }
 
-export type Phase = "intent" | "shuffle" | "pick" | "read" | "duel";
+export type Phase = "intent" | "shuffle" | "pick" | "read" | "duel" | "book";
 
 /** A card as it fights in the duel. */
 export interface Fighter {
@@ -102,7 +102,9 @@ export interface GameState {
   opts: (number[] | undefined)[];
   sel: number;
   duel?: Duel;
-  /** The reading phase to return to from the duel. */
+  /** The card book: which card is open and which group is shown. */
+  book?: { sel: number; group: string };
+  /** The reading phase to return to from the duel or the book. */
   back?: Phase;
 }
 

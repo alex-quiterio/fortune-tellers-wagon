@@ -80,6 +80,10 @@ Aces, faces and all 22 trumps fight in their own way:
 
 After each trick the table shows how each card's power added up and who scored what. The teller chooses her card by weighing it against everything she cannot see, and she commits before you play.
 
+## The card book
+
+A third tab lists all 78 cards face up. Search by name or by a word such as "hope", or filter by great trumps or suit. Each card shows its riddle, upright and reversed meanings, number, stars, symbols and its duel stats. `#book` in the address opens it directly.
+
 ## Run it
 
 The game is written in TypeScript and compiled with `tsc`. There is no bundler.

@@ -5,7 +5,8 @@ import type { Position, Spread } from "../data/spreads.ts";
 import { rnd, ri } from "../core/random.ts";
 import { DECK_SIZE, riffle, overhand, scatter, cutDeck } from "../core/deck.ts";
 import { riddleOptions, summaryLines, readingText } from "../core/reading.ts";
-import { cardLore, numberReading } from "../core/numerology.ts";
+import { numberReading } from "../core/numerology.ts";
+import { loreHtml } from "./lore.ts";
 import { state, reset, freshReading } from "../state.ts";
 import { $, esc, calm, anim, coins, clickedButton } from "./dom.ts";
 import { register, render, go } from "./router.ts";
@@ -14,7 +15,6 @@ import type { Drawn } from "../types.ts";
 const spread = (): Spread => SPREADS[state.spread];
 const extent = (pos: Position[]): [number, number] => [Math.max(...pos.map((p) => p[0])), Math.max(...pos.map((p) => p[1]))];
 const kids = (id: string): HTMLElement[] => Array.from($(id).children) as HTMLElement[];
-const capital = (s: string): string => s[0].toUpperCase() + s.slice(1);
 
 /* ---------- 1. intention ---------- */
 function drawIntent(): void {
@@ -296,18 +296,6 @@ function drawRead(): void {
   drawLastWord();
 }
 
-/** Number, stars, symbols and a question for the turned card. */
-function deeper(drawn: Drawn): string {
-  const lore = cardLore(drawn.c);
-  const row = (label: string, text: string | null): string => (text ? `<div><dt>${label}</dt><dd>${text}</dd></div>` : "");
-  return `<details class="deep" open><summary>Deeper into the card</summary>
-    <dl>${row("Number", lore.number)}${row("Stars", capital(lore.stars))}${row("In the light", lore.light && capital(lore.light))}${row("In shadow", lore.shadow && capital(lore.shadow))}</dl>
-    <p>${lore.deep}</p>
-    ${lore.picture ? `<p><b>In the picture.</b> ${lore.picture}</p>` : ""}
-    ${drawn.r ? `<p class="ask">Reversed, a card's force turns inward, runs late or is overdone. Read its shadow side first.</p>` : ""}
-    <p class="askq">${lore.ask}</p></details>`;
-}
-
 /** The cream handbill beside the spread: riddle or meaning for the selected place. */
 function drawBill(): void {
   const pos = spread().pos;
@@ -337,7 +325,7 @@ function drawBill(): void {
     else if (state.guess[i] === false) h += `<p class="verdict">Not that one. The card forgives you.</p>`;
     h += `<div class="shown"><img src="${card.img}" alt="${esc(card.name)}${drawn.r ? ", upside down" : ""}" class="${drawn.r ? "rev" : ""}"><div>
       <h3>${card.name}${drawn.r ? " <small>reversed</small>" : ""}</h3><p>${drawn.r ? card.rev : card.up}</p></div></div>`;
-    h += deeper(drawn);
+    h += loreHtml(drawn.c, drawn.r);
     if (left) h += `<button type="button" class="btn" data-next="1">Next card</button>`;
   }
   if (!left) h += `<button type="button" class="btn" data-last="1">Hear the teller's last word</button>`;
@@ -473,7 +461,7 @@ function copyReading(): void {
 }
 
 function shuffleAgain(): void {
-  reset({ ...freshReading(state), phase: "shuffle", duel: state.duel });
+  reset({ ...freshReading(state), phase: "shuffle", duel: state.duel, book: state.book });
   render();
 }
 

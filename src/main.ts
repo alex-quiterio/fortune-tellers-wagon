@@ -2,9 +2,11 @@
 import { DECK_SIZE } from "./core/deck.ts";
 import { state, reset, freshReading } from "./state.ts";
 import { $, coins } from "./ui/dom.ts";
-import { render } from "./ui/router.ts";
+import { render, isSideMode } from "./ui/router.ts";
+import type { SideMode } from "./ui/router.ts";
 import { initReading } from "./ui/reading.ts";
 import { initDuel, startDuel, duelIsCurrent } from "./ui/duel.ts";
+import { initBook } from "./ui/book.ts";
 import { initMotes } from "./ui/motes.ts";
 import type { GameState } from "./types.ts";
 
@@ -20,26 +22,31 @@ declare global {
   }
 }
 
-function openDuel(): void {
-  if (state.phase === "duel") return;
-  state.back = state.phase;
-  if (!state.duel || state.duel.over) startDuel();
-  state.phase = "duel";
+/** Open the duel or the card book, remembering where the reading was. */
+function openMode(mode: SideMode): void {
+  if (state.phase === mode) return;
+  if (!isSideMode(state.phase)) state.back = state.phase;
+  if (mode === "duel" && (!state.duel || state.duel.over)) startDuel();
+  state.phase = mode;
 }
 
 function initModes(): void {
   $("modeDuel").addEventListener("click", () => {
-    openDuel();
+    openMode("duel");
+    render();
+  });
+  $("modeBook").addEventListener("click", () => {
+    openMode("book");
     render();
   });
   $("modeRead").addEventListener("click", () => {
-    if (state.phase !== "duel") return;
+    if (!isSideMode(state.phase)) return;
     state.phase = state.back || "intent";
     render();
   });
   $("restart").addEventListener("click", () => {
     if (state.phase === "duel") startDuel();
-    else reset({ ...freshReading({ birth: state.birth }), duel: state.duel });
+    else reset({ ...freshReading({ birth: state.birth }), duel: state.duel, book: state.book });
     render();
   });
 }
@@ -54,10 +61,12 @@ function start(saved: Partial<GameState>): void {
     delete state.duel;
     if (state.phase === "duel") state.phase = "intent";
   }
-  if (location.hash === "#duel") openDuel();
+  if (location.hash === "#duel") openMode("duel");
+  if (location.hash === "#book") openMode("book");
   coins();
   initReading();
   initDuel();
+  initBook();
   initModes();
   initMotes();
   render();
