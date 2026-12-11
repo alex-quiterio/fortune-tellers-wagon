@@ -359,7 +359,7 @@ function closing(): string {
         <div class="quint"><img src="${quint.img}" alt="${esc(quint.name)}"><div>${paragraphs(numbers.lines)}</div></div>
         ${state.birth ? "" : `<p class="ask">Give your birth date on the first screen and the numbers will include your life path and birth cards.</p>`}</section>
     </div>
-    <div class="row"><button type="button" class="btn" data-copy="1">Copy the reading</button><button type="button" class="btn quiet" style="color:var(--ink);border-color:var(--velvet)" data-again="1">Shuffle again</button></div>
+    <div class="row"><button type="button" class="btn" data-copy="1">Copy the reading</button><button type="button" class="btn quiet" data-again="1">Shuffle again</button></div>
     <p class="ask" id="copymsg" hidden></p><textarea id="copyout" readonly hidden aria-label="The reading as text"></textarea>`;
 }
 

@@ -2594,3 +2594,10 @@ footer::before {
 .bill .row {
   gap: 8px;
 }
+/* on papyrus a quiet button fills with indigo when pointed at; the gold outline used on the dark cloth vanishes here */
+.bill .btn.quiet:hover,
+.bill .btn.quiet:focus-visible {
+  background: var(--velvet);
+  border-color: var(--velvet);
+  color: var(--cream);
+}
