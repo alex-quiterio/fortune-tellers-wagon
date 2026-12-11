@@ -63,5 +63,5 @@ export const SPREADS: Record<string, Spread> = {
   },
 };
 export const CX = 1.14,
-  CY = 1.84,
+  CY = 2.02,
   RATIO = 1.72;

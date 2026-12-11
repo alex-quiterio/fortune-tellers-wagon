@@ -1209,3 +1209,201 @@ footer a {
     transition: none !important;
   }
 }
+
+/* ---------- cards, dressed up ---------- */
+:root {
+  --frame: 0 0 0 2px #2b1320, 0 0 0 5px var(--brass), 0 0 0 6px #6c4a17;
+}
+/* a chalked circle on the cloth under the spread */
+#spread {
+  isolation: isolate;
+  margin-bottom: 34px;
+}
+#spread::before,
+#spread::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#spread::before {
+  width: max(118%, 420px);
+  background:
+    radial-gradient(circle, rgba(255, 214, 140, 0.18) 0 30%, transparent 62%),
+    radial-gradient(
+      circle,
+      transparent 0 56%,
+      rgba(219, 166, 70, 0.3) 56% 56.5%,
+      transparent 56.5% 63%,
+      rgba(219, 166, 70, 0.2) 63% 63.4%,
+      transparent 63.4%
+    );
+}
+#spread::after {
+  width: max(104%, 370px);
+  border: 2px dashed rgba(219, 166, 70, 0.32);
+  animation: orbit 160s linear infinite;
+}
+@keyframes orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+/* halo behind each card */
+.slot {
+  transition: translate 0.25s;
+}
+.slot::before {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 206, 120, 0.8), rgba(219, 166, 70, 0.25) 55%, transparent);
+  filter: blur(10px);
+  transition: opacity 0.6s;
+}
+.slot.flipped::before {
+  opacity: 0.5;
+}
+.slot.sel::before {
+  opacity: 1;
+  animation: halo 2.6s ease-in-out infinite;
+}
+@keyframes halo {
+  50% {
+    scale: 1.08;
+  }
+}
+.slot.sel {
+  translate: 0 -8px;
+  z-index: 3;
+}
+.slot.sel::after {
+  content: none;
+}
+/* the card leans toward the pointer */
+.slot .inner,
+.slot.flipped .inner {
+  transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--flip, 0deg) + var(--ry, 0deg)));
+}
+.slot.flipped {
+  --flip: 180deg;
+}
+.slot.tilting .inner {
+  transition: transform 0.08s linear;
+}
+/* brass frame and a glint across the face */
+.slot .front {
+  box-shadow:
+    var(--frame),
+    0 12px 26px rgba(0, 0, 0, 0.6);
+}
+.slot .front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 236, 190, 0.6) 47%, rgba(160, 230, 225, 0.4) 53%, transparent 70%);
+  background-size: 260% 100%;
+  background-position: var(--mx, 50%) 0;
+}
+.slot.tilting .front::after {
+  opacity: 1;
+}
+.slot.burst:not(.tilting) .front::after {
+  animation: sheen 1.2s ease-out 0.45s both;
+}
+@keyframes sheen {
+  from {
+    opacity: 1;
+    background-position: 120% 0;
+  }
+  to {
+    opacity: 0;
+    background-position: -20% 0;
+  }
+}
+/* face-down cards breathe, waiting to be turned */
+.slot:not(.flipped) .cardback {
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    box-shadow:
+      inset 0 0 0 3px #0f4a52,
+      inset 0 0 0 4px var(--brass-dim),
+      0 0 24px rgba(219, 166, 70, 0.65);
+  }
+}
+/* the name of the place, under each card */
+.slot .tag {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 11px);
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% + 30px);
+  padding: 0.05em 0.7em;
+  border-radius: 999px;
+  background: rgba(27, 13, 30, 0.72);
+  border: 1px solid var(--brass-dim);
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: 0.85rem;
+  line-height: 1.25;
+  text-align: center;
+  pointer-events: none;
+}
+.slot.sel .tag {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+.slot.cross .tag,
+#spread.tiny .tag {
+  display: none;
+}
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: radial-gradient(#fff6d0, var(--brass));
+  box-shadow: 0 0 8px rgba(255, 214, 140, 0.9);
+  pointer-events: none;
+}
+/* the same frame wherever a card face is shown */
+.arena img.pc,
+.hand img,
+.bill .shown img,
+.quint img {
+  box-shadow:
+    var(--frame),
+    0 8px 18px rgba(0, 0, 0, 0.5);
+}
+.arena .won .pc {
+  box-shadow:
+    var(--frame),
+    0 0 34px rgba(219, 166, 70, 0.85);
+}
+.fan button:hover,
+.fan button:focus-visible {
+  box-shadow:
+    inset 0 0 0 3px #0f4a52,
+    inset 0 0 0 4px var(--brass-dim),
+    0 0 18px rgba(219, 166, 70, 0.75);
+}

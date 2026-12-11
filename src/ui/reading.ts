@@ -215,7 +215,8 @@ function layout(): void {
   const el = $("spread");
   const avail = $("spreadwrap").clientWidth || 320;
   const [mx, my] = extent(pos);
-  const cw = Math.max(40, Math.min(pos.length === 1 ? 190 : 136, (avail - 16) / (mx * CX + 1)));
+  const cw = Math.max(40, Math.min(pos.length === 1 ? 230 : 184, (avail - 16) / (mx * CX + 1)));
+  el.classList.toggle("tiny", cw < 84);
   el.style.width = (mx * CX + 1) * cw + "px";
   el.style.height = (my * CY + RATIO) * cw + "px";
   kids("spread").forEach((slot, i) => {
@@ -232,7 +233,7 @@ function drawRead(): void {
     .pos.map((p, i) => {
       const turned = state.flipped[i];
       return `<button type="button" class="slot${p[4] ? " cross" : ""}${turned ? " flipped" : ""}${i === state.sel ? " sel" : ""}" data-s="${i}" aria-label="${esc(slotLabel(i, turned))}">
-      <span class="num" aria-hidden="true">${i + 1}</span><span class="inner"><span class="face cardback"></span>
+      <span class="num" aria-hidden="true">${i + 1}</span><span class="tag" aria-hidden="true">${p[2]}</span><span class="inner"><span class="face cardback"></span>
       <span class="face front">${turned ? faceImg(state.picks[i]) : ""}</span></span></button>`;
     })
     .join("");
@@ -305,6 +306,60 @@ function closing(): string {
     <p class="ask" id="copymsg" hidden></p><textarea id="copyout" readonly hidden aria-label="The reading as text"></textarea></div>`;
 }
 
+/** A burst of candle sparks from a card as it turns. */
+function sparks(slot: HTMLElement): void {
+  if (calm) return;
+  for (let k = 0; k < 18; k++) {
+    const spark = document.createElement("span");
+    spark.className = "spark";
+    slot.appendChild(spark);
+    const angle = rnd() * Math.PI * 2;
+    const far = 70 + rnd() * 110;
+    const to = `translate(${(Math.cos(angle) * far).toFixed(0)}px, ${(Math.sin(angle) * far).toFixed(0)}px) scale(0.2)`;
+    void anim(
+      spark,
+      [
+        { transform: "translate(0, 0) scale(1)", opacity: 0 },
+        { opacity: 1, offset: 0.15 },
+        { transform: to, opacity: 0 },
+      ],
+      {
+        duration: 700 + rnd() * 500,
+        delay: 380,
+        easing: "ease-out",
+        fill: "both",
+      },
+    ).then(() => spark.remove());
+  }
+}
+
+/** Lean a card toward the pointer and slide a glint across its face. */
+function initTilt(): void {
+  if (calm) return;
+  const table = $("spread");
+  let leaning: HTMLElement | null = null;
+  const settle = (): void => {
+    if (!leaning) return;
+    leaning.classList.remove("tilting");
+    for (const v of ["--rx", "--ry", "--mx"]) leaning.style.removeProperty(v);
+    leaning = null;
+  };
+  table.addEventListener("pointermove", (e) => {
+    const slot = (e.target as HTMLElement).closest<HTMLElement>(".slot");
+    if (slot !== leaning) settle();
+    if (!slot || slot.classList.contains("cross")) return;
+    leaning = slot;
+    const box = slot.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width;
+    const y = (e.clientY - box.top) / box.height;
+    slot.classList.add("tilting");
+    slot.style.setProperty("--ry", `${((x - 0.5) * 18).toFixed(1)}deg`);
+    slot.style.setProperty("--rx", `${((0.5 - y) * 12).toFixed(1)}deg`);
+    slot.style.setProperty("--mx", `${((1 - x) * 100).toFixed(0)}%`);
+  });
+  table.addEventListener("pointerleave", settle);
+}
+
 /** Turn the card in place i. guess is the card index the player named, or -1 for no guess. */
 function turn(i: number, guess: number): void {
   if (state.flipped[i]) return;
@@ -317,7 +372,8 @@ function turn(i: number, guess: number): void {
   state.sel = i;
   const slot = kids("spread")[i];
   slot.querySelector(".front")!.innerHTML = faceImg(drawn);
-  slot.classList.add("flipped");
+  slot.classList.add("flipped", "burst");
+  sparks(slot);
   slot.setAttribute("aria-label", slotLabel(i, true));
   drawBill();
 }
@@ -416,6 +472,7 @@ export function initReading(): void {
     } else if (t.dataset.again) shuffleAgain();
     else if (t.dataset.copy) copyReading();
   });
+  initTilt();
   new ResizeObserver(() => {
     if (state.phase === "read") layout();
   }).observe($("spreadwrap"));
