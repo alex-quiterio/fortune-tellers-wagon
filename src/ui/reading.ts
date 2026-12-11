@@ -5,7 +5,9 @@ import type { Position, Spread } from "../data/spreads.ts";
 import { rnd, ri } from "../core/random.ts";
 import { DECK_SIZE, riffle, overhand, scatter, cutDeck } from "../core/deck.ts";
 import { riddleOptions, summaryLines, readingText } from "../core/reading.ts";
-import { numberReading, lifePath, birthCards } from "../core/numerology.ts";
+import { numberReading, lifePath, birthCards, cardLore } from "../core/numerology.ts";
+import { dayKey, drawDaily, dailyFor } from "../core/daily.ts";
+import type { DailyCard } from "../core/daily.ts";
 import { loreHtml } from "./lore.ts";
 import { shareReadingImage } from "./share.ts";
 import { state, reset, freshReading } from "../state.ts";
@@ -28,8 +30,63 @@ function drawBirth(): void {
     : "";
 }
 
+const DAILY_KEY = "wagon-daily";
+
+function savedDaily(): DailyCard | null {
+  try {
+    return dailyFor(JSON.parse(localStorage.getItem(DAILY_KEY) ?? "null"), dayKey(new Date()), CARDS.length);
+  } catch {
+    return null;
+  }
+}
+
+/** The card of the day: a face-down card to draw, or today's card once drawn. */
+function drawDailyCard(fresh = false): void {
+  const today = savedDaily();
+  if (!today) {
+    $("daily").innerHTML = `<div class="dailycard cardback" aria-hidden="true"></div>
+      <p>One card for today. It stays the same until midnight.</p>
+      <button type="button" class="btn" data-daily="draw">Draw today's card</button>`;
+    return;
+  }
+  const card = CARDS[today.c];
+  const lore = cardLore(today.c);
+  $("daily").innerHTML =
+    `<img class="dailycard${today.r ? " rev" : ""}${fresh ? " turning" : ""}" src="${card.img}" alt="${esc(card.name)}${today.r ? ", reversed" : ""}">
+    <h4>${card.name}${today.r ? " <small>reversed</small>" : ""}</h4>
+    <p>${today.r ? card.rev : card.up}</p>
+    <p class="askq">${lore.ask}</p>
+    <button type="button" class="btn quiet" data-daily="book">Read it in the card book</button>`;
+}
+
+function dailyClick(e: Event): void {
+  const what = clickedButton(e)?.dataset.daily;
+  if (what === "draw") {
+    try {
+      localStorage.setItem(DAILY_KEY, JSON.stringify(drawDaily(dayKey(new Date()))));
+    } catch {
+      /* storage is blocked: the card is shown for this visit only */
+    }
+    drawDailyCard(true);
+    if (!savedDaily()) $("daily").insertAdjacentHTML("beforeend", `<p class="hint">This browser would not let me keep it; draw again.</p>`);
+  } else if (what === "book") {
+    const today = savedDaily();
+    if (!today) return;
+    state.book = { sel: today.c, group: "all" };
+    state.back = state.phase;
+    go("book");
+  }
+}
+
+function drawGoHint(): void {
+  const s = spread();
+  $("goHint").textContent = `${s.name}, ${s.pos.length} ${s.pos.length > 1 ? "cards" : "card"}.`;
+}
+
 function drawIntent(): void {
   drawBirth();
+  drawDailyCard();
+  drawGoHint();
   $<HTMLTextAreaElement>("intention").value = state.intention;
   const birth = $<HTMLInputElement>("birth");
   birth.value = state.birth;
@@ -512,7 +569,9 @@ export function initReading(): void {
   );
   $("spreads").addEventListener("change", (e) => {
     state.spread = (e.target as HTMLInputElement).value;
+    drawGoHint();
   });
+  $("daily").addEventListener("click", dailyClick);
   $("toShuffle").addEventListener("click", () => go("shuffle"));
 
   $("shuffleBtns").addEventListener("click", (e) => {

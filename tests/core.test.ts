@@ -33,6 +33,7 @@ import {
   numberReading,
   cardLore,
 } from "../src/core/numerology.ts";
+import { dayKey, drawDaily, dailyFor } from "../src/core/daily.ts";
 import { BOOK_GROUPS, cardPlace, findCards } from "../src/core/book.ts";
 import { riddleOptions, summaryLines, readingText } from "../src/core/reading.ts";
 
@@ -366,4 +367,15 @@ test("the card book finds cards by shelf and by word", () => {
   assert.equal(cardPlace(byName("The Tower")), "Major Arcana 16");
   assert.equal(cardPlace(byName("Seven of Cups")), "Number 7 of Cups, the suit of water");
   assert.equal(cardPlace(byName("Ace of Wands")), "The Ace of Wands, the suit of fire");
+});
+
+test("the card of the day is kept for its own day only", () => {
+  assert.equal(dayKey(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
+  const card = drawDaily("2026-01-05");
+  assert.ok(card.c >= 0 && card.c < 78 && typeof card.r === "boolean");
+  assert.deepEqual(dailyFor(JSON.parse(JSON.stringify(card)), "2026-01-05", 78), card);
+  assert.equal(dailyFor(card, "2026-01-06", 78), null);
+  assert.equal(dailyFor({ c: 99, r: false, day: "2026-01-05" }, "2026-01-05", 78), null);
+  assert.equal(dailyFor(null, "2026-01-05", 78), null);
+  assert.equal(dailyFor("nonsense", "2026-01-05", 78), null);
 });

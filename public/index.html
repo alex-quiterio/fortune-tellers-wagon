@@ -68,31 +68,44 @@
         <!-- 1 intention -->
         <section class="phase" id="p-intent">
           <p class="teller">Sit, sit. Mind the fringe. Tell me what you carry tonight, then choose how the cards should fall.</p>
-          <div>
-            <label class="lab" for="intention">Your intention</label>
-            <textarea id="intention" maxlength="240" placeholder="Whisper a question, a wish, or one plain word…"></textarea>
-            <div class="row" style="margin-top: 8px">
-              <button type="button" class="chip">What do I need to see about my work?</button>
-              <button type="button" class="chip">What is growing between us?</button>
-              <button type="button" class="chip">What am I ready to put down?</button>
+          <div class="intent">
+            <div class="intent-main">
+              <div class="block">
+                <label class="lab" for="intention"><span class="ord">I</span>Your question</label>
+                <textarea id="intention" maxlength="240" placeholder="Whisper a question, a wish, or one plain word…"></textarea>
+                <div class="row">
+                  <button type="button" class="chip">What do I need to see about my work?</button>
+                  <button type="button" class="chip">What is growing between us?</button>
+                  <button type="button" class="chip">What am I ready to put down?</button>
+                </div>
+              </div>
+              <fieldset class="block">
+                <legend><span class="ord">II</span>The arrangement</legend>
+                <div class="spreads" id="spreads"></div>
+              </fieldset>
+              <div class="block go">
+                <button class="btn" id="toShuffle" type="button">Bring it to the table</button>
+                <span class="hint" id="goHint"></span>
+              </div>
             </div>
+            <aside class="intent-side">
+              <section class="daily" aria-labelledby="dailyTitle">
+                <h3 id="dailyTitle">Card of the day</h3>
+                <div id="daily" aria-live="polite"></div>
+              </section>
+              <div class="birthbox">
+                <div class="star" aria-hidden="true">✦</div>
+                <div class="birthask">
+                  <label class="lab" for="birth">Your birth date</label>
+                  <p>Optional. It adds your life path number and birth cards to the reading, and never leaves this page.</p>
+                </div>
+                <div class="birthin">
+                  <input type="date" id="birth" min="1900-01-01" />
+                  <div class="birthsay" id="birthSay" aria-live="polite"></div>
+                </div>
+              </div>
+            </aside>
           </div>
-          <div class="birthbox">
-            <div class="star" aria-hidden="true">✦</div>
-            <div class="birthask">
-              <label class="lab" for="birth">Your birth date</label>
-              <p>Give it and the reading adds your life path number and your birth cards. It is optional and never leaves this page.</p>
-            </div>
-            <div class="birthin">
-              <input type="date" id="birth" min="1900-01-01" />
-              <div class="birthsay" id="birthSay" aria-live="polite"></div>
-            </div>
-          </div>
-          <fieldset>
-            <legend>The arrangement</legend>
-            <div class="spreads" id="spreads"></div>
-          </fieldset>
-          <div class="row"><button class="btn" id="toShuffle" type="button">Bring it to the table</button></div>
         </section>
 
         <!-- 2 shuffle -->

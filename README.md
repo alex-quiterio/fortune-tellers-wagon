@@ -88,6 +88,10 @@ To get it as an app with its own icon, press **Install the app** at the bottom o
 
 How it works: `public/sw.js` is a service worker that serves stored files first. `scripts/precache.js` runs at the end of the build and writes the file list and a content hash into `dist/sw.js`, so every deploy replaces the stored copy on the next visit. The font (IM Fell English, SIL Open Font License) is in `public/fonts/`.
 
+## Card of the day
+
+The first screen has a **Card of the day** panel: one tap draws one card, upright or reversed, with its meaning and a question to carry. It stays the same until the date changes (kept in this browser only), and links to its page in the card book.
+
 ## Share a reading as a picture
 
 When every card is turned, **Share as a picture** under the teller's last word draws the question, the spread, the places and the closing words onto one image. On a phone it opens the share sheet; elsewhere it saves a PNG. Nothing is uploaded: the picture is drawn in the browser (`src/ui/share.ts`).
