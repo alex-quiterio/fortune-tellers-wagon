@@ -28,9 +28,9 @@ export const ELEMENTS = ["Fire", "Water", "Air", "Earth"];
 export const BEATS: Record<number, number> = { 1: 0, 0: 3, 3: 2, 2: 1 };
 const WHY_ELEMENT = ["Fire scorches earth", "Water quenches fire", "Wind whips the water", "Earth swallows the wind"];
 
-/** The great trumps, in order: [base power, element, ability key, ability name, what it does]. */
+/** The Major Arcana cards, in order: [base power, element, ability key, ability name, what it does]. */
 const TRUMPS: [base: number | null, element: number, key: string, ability: string, text: string][] = [
-  [0, 2, "fool", "Wild leap", "Beats every great trump. Loses to every suit card."],
+  [0, 2, "fool", "Wild leap", "Beats every Major Arcana card. Loses to every suit card."],
   [11, 2, "sleight", "Sleight", "Against a suit card he wears its power, plus 1."],
   [
     10,
@@ -158,7 +158,7 @@ export function resolve(a: number, b: number, ctx: FightContext = {}, roll: () =
   if (fool >= 0) {
     const beatsTrump = F[1 - fool].kind === "trump";
     w = (fool === 0) === beatsTrump ? 1 : -1;
-    rule = beatsTrump ? "Wild leap: the Fool slips past every great trump." : "The Fool trips over any suit card.";
+    rule = beatsTrump ? "Wild leap: the Fool slips past every Major Arcana card." : "The Fool trips over any suit card.";
   } else if (giant[0] !== giant[1]) {
     w = giant[0] ? 1 : -1;
     rule = "Giant-killer: the Ace topples anything of 13 or more.";
@@ -249,7 +249,7 @@ export function hintFor(c: number): string {
     return {
       number: "It is a plain number card, Ace to Ten.",
       court: "A face looks out of it: Page, Knight, Queen or King.",
-      trump: "It is one of the great trumps.",
+      trump: "It is one of the Major Arcana cards.",
     }[f.kind];
   }
   if (base <= 6) return "It is weak: base power 6 or under.";

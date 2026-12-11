@@ -19,7 +19,7 @@ Every turned card opens a deeper note: what its number means and how it reduces,
 
 When the last card is turned the teller counts **the numbers**:
 
-- **Quintessence.** The card numbers are added and reduced to a great trump, the card standing behind the whole reading. Faces count nothing, and 22 is the Fool.
+- **Quintessence.** The card numbers are added and reduced to a Major Arcana card, the card standing behind the whole reading. Faces count nothing, and 22 is the Fool.
 - **Repeats.** Two Fives or three Kings on the cloth mean something of their own.
 - **Your question.** Its letters are added the Pythagorean way (A is 1, I is 9, J is 1 again).
 - **Your birth date**, if you give it: life path, with 11, 22 and 33 kept whole, and your birth cards. It stays in the page and is not stored.
@@ -41,12 +41,12 @@ A card fight, one against the computer, first to 21 points.
 Every card is a fighter with three things printed on it: a **power**, an **element**, and a **price on its head**, which is what the other side scores when it falls.
 
 - The teller lays a card face down and gives one true hint: its element, its strength, or what sort of card it is. You answer from a hand of five, both are turned, and the higher power wins.
-- Water beats fire, fire beats earth, earth beats air, air beats water. The favoured card fights with 3 more. Wands are fire, Cups water, Swords air, Pentacles earth, and every great trump has an element too.
-- The winner scores the price of the fallen card: 2 for a number card, 3 for a face, 5 for a great trump.
+- Water beats fire, fire beats earth, earth beats air, air beats water. The favoured card fights with 3 more. Wands are fire, Cups water, Swords air, Pentacles earth, and every Major Arcana card has an element too.
+- The winner scores the price of the fallen card: 2 for a number card, 3 for a face, 5 for a Major Arcana card.
 - A tie leaves 2 points on the cloth for whoever wins next.
 - Beating the teller pays three coins into the bowl.
 
-Aces, faces and all 22 trumps fight in their own way:
+Aces, faces and all 22 Major Arcana cards fight in their own way:
 
 | Card               | Power | Ability                                                                                  |
 | ------------------ | ----- | ---------------------------------------------------------------------------------------- |
@@ -55,7 +55,7 @@ Aces, faces and all 22 trumps fight in their own way:
 | Knight             | 12    | **Charge.** A win scores 1 more                                                          |
 | Queen              | 13    | **Grace.** If she falls, the winner scores only 1                                        |
 | King               | 14    | **Crown.** Wins ties                                                                     |
-| The Fool           | 0     | **Wild leap.** Beats every great trump, loses to every suit card                         |
+| The Fool           | 0     | **Wild leap.** Beats every Major Arcana card, loses to every suit card                   |
 | The Magician       | 11    | **Sleight.** Against a suit card he wears its power, plus 1                              |
 | The High Priestess | 10    | **Second sight.** The teller's next card lies face up (played by her: no hint next time) |
 | The Empress        | 12    | **Harvest.** A win scores 2 more                                                         |
@@ -90,7 +90,7 @@ How it works: `public/sw.js` is a service worker that serves stored files first.
 
 ## The card book
 
-A third tab lists all 78 cards face up. Search by name or by a word such as "hope", or filter by great trumps or suit. Each card shows its riddle, upright and reversed meanings, number, stars, symbols and its duel stats. `#book` in the address opens it directly.
+A third tab lists all 78 cards face up. Search by name or by a word such as "hope", or filter by Major Arcana cards or suit. Each card shows its riddle, upright and reversed meanings, number, stars, symbols and its duel stats. `#book` in the address opens it directly.
 
 ## Run it
 

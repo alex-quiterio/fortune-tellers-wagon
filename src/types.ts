@@ -13,7 +13,7 @@ export interface Fighter {
   c: number;
   name: string;
   kind: "number" | "court" | "trump";
-  /** Ace 1 … King 14, or null for a trump. */
+  /** Ace 1 … King 14, or null for a Major Arcana card. */
   rank: number | null;
   /** Null for the Wheel, whose power is rolled. */
   base: number | null;

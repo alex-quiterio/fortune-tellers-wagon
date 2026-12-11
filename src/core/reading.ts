@@ -32,8 +32,8 @@ export function summaryLines(spreadKey: string, picks: Drawn[]): string[] {
   const lines: string[] = [];
   if (n > 1) {
     if (majors * 2 >= n)
-      lines.push(`${majors} of your ${n} cards come from the great trumps. Large forces are moving here, bigger than one week's choices.`);
-    else if (majors === 0) lines.push("No great trumps came. This is everyday matter, and it sits in your own hands.");
+      lines.push(`${majors} of your ${n} cards come from the Major Arcana. Large forces are moving here, bigger than one week's choices.`);
+    else if (majors === 0) lines.push("No Major Arcana cards came. This is everyday matter, and it sits in your own hands.");
     if (top >= 2 && bySuit.filter((x) => x === top).length === 1) lines.push(SUITS[bySuit.indexOf(top)].say);
     if (reversed * 2 > n)
       lines.push("Most of the cards arrived on their heads. Much of this is turned inward, or waiting on you to unblock it.");

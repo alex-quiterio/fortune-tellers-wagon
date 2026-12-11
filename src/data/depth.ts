@@ -1,8 +1,8 @@
 /** A further layer for every card: how it reads in love and in work, and what it advises.
-    Same order as CARDS: 22 trumps, then Wands, Cups, Swords, Pentacles, each Ace to King. */
+    Same order as CARDS: 22 Major Arcana cards, then Wands, Cups, Swords, Pentacles, each Ace to King. */
 
 export const CARD_DEPTH: [love: string, work: string, advice: string][] = [
-  /* ---- the great trumps ---- */
+  /* ---- the Major Arcana cards ---- */
   [
     "A new attraction, or a wish to feel new again inside an old bond. Light, unguarded, with no promises yet.",
     "A start with no track record: a new field, a first project, a leap that cannot be fully planned.",

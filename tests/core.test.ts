@@ -154,7 +154,7 @@ test("duel: Aces and faces fight their own way", () => {
   assert.equal(fight("King of Swords", "King of Wands").w, 0); // two crowns cancel
 });
 
-test("duel: the great trumps fight their own way", () => {
+test("duel: the Major Arcana cards fight their own way", () => {
   assert.equal(fight("The Fool", "The Tower").w, 1);
   assert.equal(fight("The Fool", "Two of Cups").w, -1);
   assert.equal(fight("The Magician", "King of Wands").a.power, 15); // Sleight: 14 + 1
@@ -222,7 +222,7 @@ test("duel: the teller's hint is always true", () => {
       if (el >= 0) assert.equal(el, f.el, hint);
       else if (hint.includes("number card")) assert.equal(f.kind, "number");
       else if (hint.includes("face looks")) assert.equal(f.kind, "court");
-      else if (hint.includes("great trumps")) assert.equal(f.kind, "trump");
+      else if (hint.includes("Major Arcana cards")) assert.equal(f.kind, "trump");
       else if (hint.includes("6 or under")) assert.ok(base <= 6);
       else if (hint.includes("7 to 11")) assert.ok(base >= 7 && base <= 11);
       else if (hint.includes("12 or more")) assert.ok(base >= 12);
@@ -363,7 +363,7 @@ test("the card book finds cards by shelf and by word", () => {
   assert.ok(findCards("all", "scorpio").includes(byName("Death")));
   assert.deepEqual(findCards("1", "queen"), [byName("Queen of Cups")]);
   assert.deepEqual(findCards("all", "zzzz"), []);
-  assert.equal(cardPlace(byName("The Tower")), "Great trump 16");
+  assert.equal(cardPlace(byName("The Tower")), "Major Arcana 16");
   assert.equal(cardPlace(byName("Seven of Cups")), "Number 7 of Cups, the suit of water");
   assert.equal(cardPlace(byName("Ace of Wands")), "The Ace of Wands, the suit of fire");
 });

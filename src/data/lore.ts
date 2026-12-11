@@ -52,7 +52,7 @@ export const REPEATS: (string | null)[] = [
   "authority and outward command",
 ];
 
-/** The great trumps, in order: astrology, in the light, in shadow, the deeper reading, the picture, a question. */
+/** The Major Arcana cards, in order: astrology, in the light, in shadow, the deeper reading, the picture, a question. */
 export const MAJOR_LORE: [stars: string, light: string, shadow: string, deep: string, picture: string, ask: string][] = [
   [
     "Uranus, air",
@@ -187,7 +187,7 @@ export const MAJOR_LORE: [stars: string, light: string, shadow: string, deep: st
     "revelation, sudden change, release",
     "disaster postponed, fear of change",
     "Sixteen reduces to seven: the Chariot's proud structure, tested and found false. The lightning is truth arriving faster than it can be managed. What falls was built on a false floor, and the ground after is real.",
-    "The crown knocked off is the story you told about being in control. Twenty-two flames fall, one for each trump. The tower stands on a bare peak, with nowhere to grow.",
+    "The crown knocked off is the story you told about being in control. Twenty-two flames fall, one for each Major Arcana card. The tower stands on a bare peak, with nowhere to grow.",
     "What would be a relief to stop holding up?",
   ],
   [

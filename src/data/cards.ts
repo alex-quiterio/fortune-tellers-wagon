@@ -5,7 +5,7 @@ export interface Card {
   riddle: string;
   up: string;
   rev: string;
-  /** -1 for a great trump, else 0 wands, 1 cups, 2 swords, 3 pentacles. */
+  /** -1 for a Major Arcana card, else 0 wands, 1 cups, 2 swords, 3 pentacles. */
   suit: number;
   img: string;
 }

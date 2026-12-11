@@ -1,7 +1,7 @@
 /**
  * Numerology for the readings, and the deeper lore of each card. No DOM in here.
  *
- * Conventions: a trump counts its own number, a suit card Ace to Ten counts
+ * Conventions: a Major Arcana card counts its own number, a suit card Ace to Ten counts
  * its rank, and the court cards stand outside the count. A sum is reduced by
  * adding its digits. 22 stands for The Fool.
  */
@@ -32,7 +32,7 @@ export function root(n: number): number {
   return n;
 }
 
-/** Reduce to the number of a great trump, 0 to 21. */
+/** Reduce to the number of a Major Arcana card, 0 to 21. */
 export function toTrump(n: number): number {
   while (n > 22) n = digitSum(n);
   return n === 22 ? 0 : n;
@@ -56,7 +56,7 @@ export function cardNumber(c: number): number | null {
   return rank <= 10 ? rank : null;
 }
 
-/** Add up a spread. trump is the quintessence: the great trump standing behind the whole reading. */
+/** Add up a spread. trump is the quintessence: the Major Arcana card standing behind the whole reading. */
 export function quintessence(picks: Drawn[]): { total: number; trump: number; root: number } {
   const total = picks.reduce((sum, p) => sum + (cardNumber(p.c) ?? 0), 0);
   return { total, trump: toTrump(total), root: root(total) };
@@ -136,7 +136,7 @@ export function numberReading(picks: Drawn[], intention: string, birth?: string)
     picks.length > 1 ? "Add the numbers on the cards, letting the faces count nothing, and you get" : "The number on the card is";
   const reduced = quint.total > 22 ? `, which reduces to ${quint.trump}` : quint.total === 22 ? ", the number of the Fool" : "";
   lines.push(
-    `${counted} ${quint.total}${reduced}: ${q.name}. This is the quintessence, the trump standing behind the whole reading. ${q.up}`,
+    `${counted} ${quint.total}${reduced}: ${q.name}. This is the quintessence, the Major Arcana card standing behind the whole reading. ${q.up}`,
   );
   if (quint.total > 9)
     lines.push(`Taken down to one digit (${reductionSteps(quint.total)}), the reading is a ${quint.root}. ${NUMBERS[quint.root]}`);

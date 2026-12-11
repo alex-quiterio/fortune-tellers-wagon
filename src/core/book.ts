@@ -7,16 +7,16 @@ export interface BookGroup {
   name: string;
 }
 
-/** The shelves of the book: everything, the great trumps, then one per suit. */
+/** The shelves of the book: everything, the Major Arcana cards, then one per suit. */
 export const BOOK_GROUPS: BookGroup[] = [
   { key: "all", name: "All 78" },
-  { key: "trumps", name: "Great trumps" },
+  { key: "trumps", name: "Major Arcana" },
   ...SUITS.map((s, i) => ({ key: String(i), name: s.name })),
 ];
 
-/** Where a card sits in the deck, in words: "Great trump 16" or "Seven of the suit of water". */
+/** Where a card sits in the deck, in words: "Major Arcana 16" or "Seven of the suit of water". */
 export function cardPlace(c: number): string {
-  if (isMajor(c)) return `Great trump ${c}`;
+  if (isMajor(c)) return `Major Arcana ${c}`;
   const suit = SUITS[CARDS[c].suit];
   const rank = rankOf(c);
   const kind = rank === 1 ? "The Ace" : rank > 10 ? "A court card" : `Number ${rank}`;
