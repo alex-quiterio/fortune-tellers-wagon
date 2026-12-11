@@ -293,6 +293,7 @@ function drawRead(): void {
     .join("");
   layout();
   drawBill();
+  drawLastWord();
 }
 
 /** Number, stars, symbols and a question for the turned card. */
@@ -339,25 +340,36 @@ function drawBill(): void {
     h += deeper(drawn);
     if (left) h += `<button type="button" class="btn" data-next="1">Next card</button>`;
   }
-  if (!left) h += closing();
+  if (!left) h += `<button type="button" class="btn" data-last="1">Hear the teller's last word</button>`;
   $("bill").innerHTML = h;
 }
 
+/** The teller's last word and the numbers, laid under the spread once every card is turned. */
 function closing(): string {
   const n = state.picks.length;
   const won = state.guess.filter((x) => x === true).length;
   const numbers = numberReading(state.picks, state.intention, state.birth);
   const quint = CARDS[numbers.quint.trump];
   const paragraphs = (lines: string[]): string => lines.map((line) => `<p>${esc(line)}</p>`).join("");
-  return `<div class="closing"><h3>The teller's last word</h3>
+  return `<h2>The teller's last word</h2>
     <p class="ask">${state.intention ? `You asked: “${esc(state.intention)}”` : "You came with an open question."}</p>
-    ${paragraphs(summaryLines(state.spread, state.picks))}
-    <h3>The numbers</h3>
-    <div class="quint"><img src="${quint.img}" alt="${esc(quint.name)}"><div>${paragraphs(numbers.lines)}</div></div>
-    ${state.birth ? "" : `<p class="ask">Give your birth date on the first screen and the numbers will include your life path and birth cards.</p>`}
-    <p class="ask">Riddles answered: ${won} of ${n}.</p>
+    <div class="closing">
+      <section><h3>What the cards say together</h3>${paragraphs(summaryLines(state.spread, state.picks))}
+        <p class="ask">Riddles answered: ${won} of ${n}.</p></section>
+      <section><h3>The numbers</h3>
+        <div class="quint"><img src="${quint.img}" alt="${esc(quint.name)}"><div>${paragraphs(numbers.lines)}</div></div>
+        ${state.birth ? "" : `<p class="ask">Give your birth date on the first screen and the numbers will include your life path and birth cards.</p>`}</section>
+    </div>
     <div class="row"><button type="button" class="btn" data-copy="1">Copy the reading</button><button type="button" class="btn quiet" style="color:var(--ink);border-color:var(--velvet)" data-again="1">Shuffle again</button></div>
-    <p class="ask" id="copymsg" hidden></p><textarea id="copyout" readonly hidden aria-label="The reading as text"></textarea></div>`;
+    <p class="ask" id="copymsg" hidden></p><textarea id="copyout" readonly hidden aria-label="The reading as text"></textarea>`;
+}
+
+const allTurned = (): boolean => state.flipped.length > 0 && state.flipped.every(Boolean);
+
+function drawLastWord(): void {
+  const panel = $("lastword");
+  panel.hidden = !allTurned();
+  panel.innerHTML = allTurned() ? closing() : "";
 }
 
 /** A burst of candle sparks from a card as it turns. */
@@ -430,6 +442,7 @@ function turn(i: number, guess: number): void {
   sparks(slot);
   slot.setAttribute("aria-label", slotLabel(i, true));
   drawBill();
+  if (allTurned()) drawLastWord();
 }
 
 function select(i: number): void {
@@ -523,8 +536,12 @@ export function initReading(): void {
     else if (t.dataset.next) {
       const j = state.flipped.findIndex((x) => !x);
       if (j >= 0) select(j);
-    } else if (t.dataset.again) shuffleAgain();
-    else if (t.dataset.copy) copyReading();
+    } else if (t.dataset.last) $("lastword").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  });
+  $("lastword").addEventListener("click", (e) => {
+    const t = clickedButton(e);
+    if (t?.dataset.again) shuffleAgain();
+    else if (t?.dataset.copy) copyReading();
   });
   initTilt();
   new ResizeObserver(() => {

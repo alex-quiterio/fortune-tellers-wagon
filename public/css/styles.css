@@ -1420,3 +1420,55 @@ footer a {
     inset 0 0 0 4px var(--brass-dim),
     0 0 18px rgba(219, 166, 70, 0.75);
 }
+
+/* ---------- the teller's last word, under the spread ---------- */
+.cloth {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.lastword {
+  scroll-margin-top: 16px;
+  animation: unroll 0.7s ease-out;
+}
+@keyframes unroll {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+.lastword h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  color: var(--velvet);
+}
+.lastword .closing {
+  border-top: 1px dashed #b79d6c;
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 18px 28px;
+}
+.lastword .closing section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.lastword .closing h3 {
+  font-size: 1.35rem;
+  color: var(--peacock);
+}
+/* the quintessence card sits in the corner and the numbers wrap round it */
+.lastword .quint,
+.lastword .quint div {
+  display: block;
+}
+.lastword .quint img {
+  float: left;
+  width: 88px;
+  margin: 6px 16px 10px 6px;
+}
+.lastword .quint p + p {
+  margin-top: 12px;
+}
